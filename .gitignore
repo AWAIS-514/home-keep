@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Builds & Bundles
+dist/
+build/
+.expo/
+web-build/
+coverage/
+*.tsbuildinfo
+*.bundle
+
+# Metro & React Native
+.metro-health-check*
+.watchman-cookie*
+
+# Android Native
+android/app/build/
+android/.gradle/
+android/app/.cxx/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+!android/app/debug.keystore
+
+# iOS Native
+ios/Pods/
+ios/build/
+ios/DerivedData/
+ios/.xcode.env.local
+*.xcuserstate
+*.ipa
+
+# Logs, Environment & OS
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.env
+.env.local
+.env.*.local
+.DS_Store
+Thumbs.db

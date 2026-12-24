@@ -1,0 +1,132 @@
+import { StyleSheet } from 'react-native';
+
+import { radii, spacing, type ThemePalette } from '@homekeep/shared';
+
+export function createApplianceStyles(palette: ThemePalette, bottomInset = 0) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: palette.bg },
+    header: { padding: spacing.lg, gap: spacing.md },
+    headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    chips: { flexDirection: 'row', gap: spacing.sm },
+    filterScroll: { flexDirection: 'row', gap: spacing.sm, paddingRight: spacing.md },
+    chip: {
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs + 2,
+      borderRadius: radii.full,
+      borderWidth: 1,
+      backgroundColor: palette.surface,
+      borderColor: palette.border,
+    },
+    chipActive: {
+      backgroundColor: palette.obsidian,
+      borderColor: palette.obsidian,
+    },
+    list: { paddingHorizontal: spacing.lg, paddingBottom: 110, gap: spacing.md },
+    scroll: { padding: spacing.lg, gap: spacing.lg, paddingBottom: 40 },
+    card: { gap: spacing.md },
+    cardTopRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    cardMetaRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    cardMetaLabel: {
+      flex: 1,
+      minWidth: 0,
+    },
+    cardFooter: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingTop: spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: palette.border,
+    },
+    cardFooterRight: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
+    hero: { gap: spacing.xs },
+    section: { gap: spacing.md },
+    formRow: { flexDirection: 'row', gap: spacing.sm },
+    flexOne: { flex: 1 },
+    input: {
+      borderRadius: radii.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm + 2,
+      fontSize: 14,
+      backgroundColor: palette.surfaceElevated,
+      color: palette.ink,
+    },
+    rowBetween: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    wrapRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+      alignItems: 'center',
+    },
+    sectionDivider: {
+      gap: spacing.sm,
+      paddingTop: spacing.md,
+      borderTopWidth: 1,
+      borderTopColor: palette.border,
+    },
+    thumb: {
+      width: 68,
+      height: 68,
+      borderRadius: radii.md,
+      backgroundColor: palette.surfaceElevated,
+      borderWidth: 1,
+      borderColor: palette.border,
+    },
+    thumbFallback: {
+      width: 68,
+      height: 68,
+      borderRadius: radii.md,
+      backgroundColor: palette.surfaceElevated,
+      borderWidth: 1,
+      borderColor: palette.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    heroImage: {
+      width: '100%',
+      height: 150,
+      borderRadius: radii.lg,
+      backgroundColor: palette.surfaceElevated,
+      marginBottom: spacing.xs,
+    },
+    sheetBg: {
+      backgroundColor: palette.surface,
+      borderTopLeftRadius: radii.xxl,
+      borderTopRightRadius: radii.xxl,
+    },
+    sheetHandle: {
+      backgroundColor: palette.border,
+      width: 44,
+    },
+    sheetContent: {
+      padding: spacing.lg,
+      paddingBottom: Math.max(bottomInset, spacing.md) + spacing.xl,
+      gap: spacing.md,
+    },
+    sheetCloseBtn: {
+      width: 34,
+      height: 34,
+      borderRadius: radii.full,
+      backgroundColor: palette.surfaceElevated,
+      borderWidth: 1,
+      borderColor: palette.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    info: { flex: 1, minWidth: 0, gap: spacing.xs },
+  });
+}

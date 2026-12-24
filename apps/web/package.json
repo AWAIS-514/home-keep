@@ -1,0 +1,29 @@
+{
+  "name": "@homekeep/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server/index.ts",
+    "build": "vite build --outDir dist/client && vite build --ssr src/entry-server.tsx --outDir dist/server",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@homekeep/shared": "*",
+    "@homekeep/ui": "*",
+    "express": "^5.1.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native-web": "^0.22.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.1",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.4.1",
+    "jsdom": "^26.1.0",
+    "tsx": "^4.19.3",
+    "vite": "^6.2.5",
+    "vitest": "^3.2.7"
+  }
+}

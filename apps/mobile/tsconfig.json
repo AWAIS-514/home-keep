@@ -1,0 +1,16 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "@homekeep/shared": ["../../packages/shared/src/index.ts"],
+      "@homekeep/shared/*": ["../../packages/shared/src/*"],
+      "@homekeep/ui": ["../../packages/ui/src/index.ts"],
+      "@homekeep/ui/*": ["../../packages/ui/src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["**/node_modules", "**/Pods"]
+}
