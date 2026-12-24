@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useAppStateStore, useAuthStore, useHomeKeepDataStore } from '@homekeep/shared';
 import { AppCard, AppText, usePalette } from '@homekeep/ui';
 
-import { PageLoading, ToastHost, WebFooter, WebHeader, WebSidebar } from './components';
+import { PageLoading, ToastHost, WebHeader, WebSidebar } from './components';
 import { NavigationProvider, type NavigationValue } from './core/navigation';
 import { useSavedTheme } from './core/preferences';
 import { useReminderRefresh, useSessionBootstrap } from './core/services';
@@ -99,13 +99,21 @@ export function AppWeb({ initialPath = '/' }: WebAppProps): React.JSX.Element {
     return renderWebPage(route, user !== null);
   };
 
+  const isAuthView =
+    route.section === 'auth' ||
+    access === 'sign-in' ||
+    (route.section === 'home' && user === null);
+  const showSidebar = user !== null && !isAuthView;
+
   return (
     <NavigationProvider value={navigation}>
       <View style={[layout.page, { colorScheme: isDarkTheme ? 'dark' : 'light' } as object]}>
         <a href="#main" className="hk-skip">
           Skip to content
         </a>
-        <WebSidebar activeSection={route.section} isOpen={isMenuOpen} onClose={closeMenu} />
+        {showSidebar ? (
+          <WebSidebar activeSection={route.section} isOpen={isMenuOpen} onClose={closeMenu} />
+        ) : null}
         <div
           className="hk-workspace"
           // Colours for the hover rules of the style sheet.
@@ -116,13 +124,15 @@ export function AppWeb({ initialPath = '/' }: WebAppProps): React.JSX.Element {
             } as React.CSSProperties
           }
         >
-          <WebHeader
-            activeSection={route.section}
-            isDarkTheme={isDarkTheme}
-            onToggleTheme={toggleTheme}
-            isMenuOpen={isMenuOpen}
-            onOpenMenu={() => setIsMenuOpen(true)}
-          />
+          {!isAuthView ? (
+            <WebHeader
+              activeSection={route.section}
+              isDarkTheme={isDarkTheme}
+              onToggleTheme={toggleTheme}
+              isMenuOpen={isMenuOpen}
+              onOpenMenu={() => setIsMenuOpen(true)}
+            />
+          ) : null}
           <main id="main" ref={mainRef} tabIndex={-1} className="hk-main">
             <View style={layout.container}>
               {storageError ? (
@@ -135,7 +145,6 @@ export function AppWeb({ initialPath = '/' }: WebAppProps): React.JSX.Element {
               {renderPage()}
             </View>
           </main>
-          <WebFooter />
         </div>
         <ToastHost />
       </View>

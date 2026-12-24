@@ -4,6 +4,8 @@ import { Pressable, View } from 'react-native';
 import { AppButton, AppCard, AppText, SegmentedToggle, usePalette } from '@homekeep/ui';
 
 import { TextField } from '../../components';
+import { BrandMark } from '../../components/web-sidebar/BrandMark';
+import { useNavigation } from '../../core/navigation';
 import { createWebAuthStyles } from './auth.styles';
 import type { AuthViewProps } from './auth.types';
 import { useAuthView } from './useAuthView';
@@ -25,10 +27,23 @@ const CTA_LABELS = {
 export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
   const palette = usePalette();
   const styles = createWebAuthStyles(palette);
+  const { navigate } = useNavigation();
   const vm = useAuthView();
 
   return (
     <View style={styles.wrapper}>
+      <View style={styles.brandHeader}>
+        <View style={styles.brandBadge}>
+          <BrandMark size={28} />
+        </View>
+        <AppText variant="titleLg" style={styles.centered}>
+          HomeKeep
+        </AppText>
+        <AppText variant="body" tone="muted" style={styles.centered}>
+          Receipts, warranties, appliance care, and error decoding in one place.
+        </AppText>
+      </View>
+
       {vm.mode === 'signin' || vm.mode === 'signup' ? (
         <SegmentedToggle<'signin' | 'signup'>
           value={vm.mode}
@@ -54,7 +69,7 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
           </AppText>
 
           {notice ? (
-            <AppText variant="body" tone="muted">
+            <AppText variant="caption" tone="muted">
               {notice}
             </AppText>
           ) : null}
@@ -127,6 +142,7 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
           />
           <button type="submit" hidden />
         </form>
+
         {vm.mode === 'signin' ? (
           <AppButton
             label="Explore With Demo Data"
@@ -135,16 +151,6 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
             onPress={() => vm.handleDemoSignIn()}
           />
         ) : null}
-        {vm.mode === 'signin' ? (
-          <View style={styles.linksRow}>
-            <TextLink label="Demo as administrator" onPress={() => vm.handleDemoSignIn('admin')} />
-            <TextLink label="Demo as member" onPress={() => vm.handleDemoSignIn('member')} />
-          </View>
-        ) : null}
-        <AppText variant="caption" tone="muted">
-          Preview version: accounts and records stay in this browser only. Do not use a real
-          password.
-        </AppText>
 
         <View style={styles.linksRow}>
           {vm.mode === 'signin' ? (
@@ -154,7 +160,9 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
           )}
           {vm.mode === 'forgot' ? (
             <TextLink label="I already have a code" onPress={() => vm.switchMode('reset')} />
-          ) : null}
+          ) : (
+            <TextLink label="Public Error Decoder →" onPress={() => navigate('/decoder')} />
+          )}
         </View>
       </AppCard>
     </View>

@@ -11,7 +11,6 @@ import {
   HomeView,
   HouseholdView,
   JoinView,
-  LandingView,
   NotFoundView,
   NotificationsView,
   PurchaseDetailView,
@@ -72,7 +71,7 @@ export function renderWebPage(route: ParsedWebRoute, isAuthenticated: boolean): 
     case 'settings':
       return <SettingsView tab={route.settingsTab ?? 'profile'} />;
     case 'home':
-      return isAuthenticated ? <HomeView /> : <LandingView />;
+      return isAuthenticated ? <HomeView /> : <AuthView />;
     default:
       return <NotFoundView />;
   }

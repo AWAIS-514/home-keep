@@ -10,17 +10,37 @@ export function createWebAuthStyles(palette: ThemePalette) {
     form,
     ...StyleSheet.create({
       wrapper: {
-        maxWidth: 460,
+        maxWidth: 440,
         width: '100%',
         alignSelf: 'center',
+        paddingVertical: spacing.xxl,
         gap: spacing.lg,
       },
-      card: { gap: spacing.md, padding: FLUID_GUTTER },
+      brandHeader: {
+        alignItems: 'center',
+        gap: spacing.xs,
+      },
+      brandBadge: {
+        width: 52,
+        height: 52,
+        borderRadius: radii.xl,
+        backgroundColor: palette.obsidian,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: spacing.xs,
+      },
+      centered: { textAlign: 'center' },
+      card: {
+        gap: spacing.md,
+        padding: FLUID_GUTTER,
+        borderRadius: radii.xl,
+      },
       linksRow: {
         flexDirection: 'row',
+        justifyContent: 'space-between',
         alignItems: 'center',
         flexWrap: 'wrap',
-        gap: spacing.lg,
+        gap: spacing.md,
       },
       errorBanner: {
         borderRadius: radii.md,

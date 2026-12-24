@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 
 import { useAuthStore, useHomeKeepDataStore } from '@homekeep/shared';
-import { AppButton, usePalette } from '@homekeep/ui';
+import { AppButton, AppText, usePalette } from '@homekeep/ui';
 
 import { useNavigation } from '../../core/navigation';
 import type { WebSection } from '../../routes.config';
 import { Icon } from '../icon';
 import { IconButton } from '../icon-button';
 import { SIDEBAR_ID } from '../web-sidebar';
+import { BrandMark } from '../web-sidebar/BrandMark';
 import { createWebHeaderStyles } from './web-header.styles';
 import type { WebHeaderProps } from './web-header.types';
 
@@ -63,6 +64,15 @@ export function WebHeader({
         aria-controls={SIDEBAR_ID}
         onClick={onOpenMenu}
       />
+      {!isAuthenticated ? (
+        <AppButton
+          label="HomeKeep"
+          variant="ghost"
+          size="sm"
+          icon={<BrandMark size={18} />}
+          onPress={() => navigate('/')}
+        />
+      ) : null}
       {/* The search page has its own field. */}
       {isAuthenticated && activeSection !== 'search' ? <HeaderSearch /> : null}
       <div className="hk-header-actions">
