@@ -3,7 +3,7 @@ import { Alert } from 'react-native';
 
 import { useHomeKeepDataStore } from '@homekeep/shared';
 
-export type AdminTab = 'catalog' | 'decoder' | 'audit';
+import type { AdminTab } from './admin.types';
 
 export function useAdminConsole() {
   const {
