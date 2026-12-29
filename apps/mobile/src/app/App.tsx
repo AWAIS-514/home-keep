@@ -1,18 +1,15 @@
 import React from 'react';
-import { StatusBar } from 'react-native';
 
-import { useAppStateStore } from '@homekeep/shared';
-
-import { RootNavigator } from '../navigation/RootNavigator';
+import { useSessionBootstrap } from '../core/services';
+import { AppContent } from './app-content';
 import { AppProviders } from './AppProviders';
 
 export function App(): React.JSX.Element {
-  const isDarkTheme = useAppStateStore((s) => s.isDarkTheme);
+  useSessionBootstrap();
 
   return (
     <AppProviders>
-      <StatusBar barStyle={isDarkTheme ? 'light-content' : 'dark-content'} />
-      <RootNavigator />
+      <AppContent />
     </AppProviders>
   );
 }

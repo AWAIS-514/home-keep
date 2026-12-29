@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { usePalette } from '../../usePalette';
+import { usePalette } from '../../palette';
 import { AppText } from '../app-text';
 import { createSearchBarStyles } from './search-bar.styles';
 import type { SearchBarProps } from './search-bar.types';

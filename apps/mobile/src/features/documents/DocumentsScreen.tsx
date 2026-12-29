@@ -79,12 +79,12 @@ export function DocumentsScreen(): React.JSX.Element {
                 <AppButton
                   label="Open / Download"
                   variant="secondary"
-                  onPress={() => vm.handleOpen(doc.url, doc.title)}
+                  onPress={() => vm.handleOpen(doc)}
                 />
                 <AppButton
                   label="Delete"
                   variant="ghost"
-                  onPress={() => vm.deleteDocument(doc.id)}
+                  onPress={() => vm.removeDocument(doc.id)}
                 />
               </View>
             </AppCard>

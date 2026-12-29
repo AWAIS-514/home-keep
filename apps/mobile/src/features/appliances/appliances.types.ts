@@ -1,3 +1,4 @@
-export type MobileProfileTab = 'coverage' | 'purchases' | 'care' | 'docs' | 'repairs';
-
-export type ClaimStatusValue = 'none' | 'submitted' | 'approved' | 'denied';
+export type {
+  ClaimStatusValue,
+  MobileProfileTab,
+} from '@homekeep/features/native';

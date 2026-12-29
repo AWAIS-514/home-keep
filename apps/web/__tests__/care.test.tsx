@@ -57,6 +57,7 @@ it('completes a repeating task, schedules the next one and keeps the history', a
 it('fills a task from a suggestion for the kind of appliance', async () => {
   await openPage('/care');
   await press('Explore With Demo Data');
+  await press('+ Add Task');
   await fill('Appliance', 'app-3');
   await press('Clean the removable filter');
   await press('Add Task');

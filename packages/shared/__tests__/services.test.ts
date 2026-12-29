@@ -166,7 +166,7 @@ describe('rules', () => {
     expect(data().errorCodes[0]).toMatchObject({ code: 'F5', sourceReference: 'Manual p. 4' });
 
     const refreshed = await openApp();
-    expect(refreshed.data().errorCodes).toHaveLength(3);
+    expect(refreshed.data().errorCodes).toHaveLength(4);
   });
 });
 
@@ -450,7 +450,7 @@ describe('public decoder', () => {
     const old = JSON.parse(saved.get(key)!);
     old.errorCodes.forEach((e: { isSample?: boolean }) => delete e.isSample);
     saved.set(key, JSON.stringify(old));
-    expect(data().errorCodes).toHaveLength(2);
+    expect(data().errorCodes).toHaveLength(3);
     expect((await openApp()).data().errorCodes.every((e) => e.isSample)).toBe(true);
   });
 });

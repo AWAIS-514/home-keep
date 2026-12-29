@@ -3,7 +3,13 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { AppButton, AppCard, AppText, StatusPill, usePalette } from '@homekeep/ui';
+import {
+  AppButton,
+  AppCard,
+  AppText,
+  StatusPill,
+  usePalette,
+} from '@homekeep/ui';
 
 import type { RootStackParamList } from '../../navigation/types';
 import { createPurchasesStyles } from './purchases.styles';
@@ -11,27 +17,44 @@ import { useScanReceipt } from './useScanReceipt';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ScanReceipt'>;
 
-export function ScanReceiptScreen({ route, navigation }: Props): React.JSX.Element {
+export function ScanReceiptScreen({
+  route,
+  navigation,
+}: Props): React.JSX.Element {
   const palette = usePalette();
   const styles = createPurchasesStyles(palette);
-  const vm = useScanReceipt(route.params?.purchaseId, () => navigation.goBack());
+  const vm = useScanReceipt(route.params?.purchaseId, () =>
+    navigation.goBack(),
+  );
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.scanScroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scanScroll}
+        showsVerticalScrollIndicator={false}
+      >
         <AppCard variant="obsidian" style={styles.scanCard}>
           <AppText variant="bodyStrong" tone="inverse">
             Scan or Upload Receipt
           </AppText>
           <AppText variant="caption" tone="inverseMuted">
-            PDF, JPG, or PNG (max 10 MB) • {vm.receiptFileName || 'No file attached'}
+            PDF, JPG, or PNG (max 10 MB) •{' '}
+            {vm.receiptFileName || 'No file attached'}
           </AppText>
           <View style={styles.row}>
             <View style={styles.flexOne}>
-              <AppButton label="Camera" variant="primary" onPress={vm.handleOpenCamera} />
+              <AppButton
+                label="Camera"
+                variant="primary"
+                onPress={vm.handleOpenCamera}
+              />
             </View>
             <View style={styles.flexOne}>
-              <AppButton label="Gallery" variant="secondary" onPress={vm.handlePickReceipt} />
+              <AppButton
+                label="Gallery"
+                variant="secondary"
+                onPress={vm.handlePickReceipt}
+              />
             </View>
           </View>
         </AppCard>
@@ -129,11 +152,17 @@ export function ScanReceiptScreen({ route, navigation }: Props): React.JSX.Eleme
               Link to Appliance
             </AppText>
             <View style={styles.wrapRow}>
-              {vm.appliances.map((app) => {
+              {vm.appliances.map(app => {
                 const linked = vm.linkedApplianceIds.includes(app.id);
                 return (
-                  <Pressable key={app.id} onPress={() => vm.toggleLinkedAppliance(app.id)}>
-                    <StatusPill label={app.name} tone={linked ? 'sage' : 'neutral'} />
+                  <Pressable
+                    key={app.id}
+                    onPress={() => vm.toggleLinkedAppliance(app.id)}
+                  >
+                    <StatusPill
+                      label={app.name}
+                      tone={linked ? 'sage' : 'neutral'}
+                    />
                   </Pressable>
                 );
               })}

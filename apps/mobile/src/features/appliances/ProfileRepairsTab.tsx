@@ -1,20 +1,12 @@
 import React from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { formatCurrency, formatShortDate, type RepairStatus } from '@homekeep/shared';
+import { MOBILE_REPAIR_STATUSES, REPAIR_STATUS_LABELS } from '@homekeep/features/native';
+import { formatCurrency, formatShortDate } from '@homekeep/shared';
 import { AppButton, AppCard, AppText, StatusPill, usePalette } from '@homekeep/ui';
 
 import { createApplianceStyles } from './appliances.styles';
 import type { useApplianceProfile } from './useApplianceProfile';
-
-const REPAIR_STATUSES: readonly RepairStatus[] = [
-  'reported',
-  'investigating',
-  'awaiting_technician',
-  'awaiting_parts',
-  'repaired',
-  'closed',
-];
 
 export function ProfileRepairsTab({
   vm,
@@ -47,7 +39,7 @@ export function ProfileRepairsTab({
               </View>
               <Pressable onPress={() => vm.toggleIssueResolved(iss.id)}>
                 <StatusPill
-                  label={iss.status}
+                  label={iss.status === 'resolved' ? 'Solved' : 'Open'}
                   tone={iss.status === 'resolved' ? 'sage' : 'copper'}
                 />
               </Pressable>
@@ -107,9 +99,12 @@ export function ProfileRepairsTab({
           style={styles.input}
         />
         <View style={styles.wrapRow}>
-          {REPAIR_STATUSES.map((st) => (
+          {MOBILE_REPAIR_STATUSES.map((st) => (
             <Pressable key={st} onPress={() => vm.setRepairStatus(st)}>
-              <StatusPill label={st} tone={vm.repairStatus === st ? 'copper' : 'neutral'} />
+              <StatusPill
+                label={REPAIR_STATUS_LABELS[st]}
+                tone={vm.repairStatus === st ? 'copper' : 'neutral'}
+              />
             </Pressable>
           ))}
         </View>
@@ -137,9 +132,12 @@ export function ProfileRepairsTab({
               : ''}
           </AppText>
           <View style={styles.wrapRow}>
-            {REPAIR_STATUSES.map((st) => (
+            {MOBILE_REPAIR_STATUSES.map((st) => (
               <Pressable key={st} onPress={() => vm.updateRepairStatus(rep.id, st)}>
-                <StatusPill label={st} tone={rep.status === st ? 'sage' : 'neutral'} />
+                <StatusPill
+                  label={REPAIR_STATUS_LABELS[st]}
+                  tone={rep.status === st ? 'sage' : 'neutral'}
+                />
               </Pressable>
             ))}
           </View>

@@ -87,7 +87,10 @@ async function startServer(): Promise<void> {
   });
 
   const port = Number(process.env.PORT || 3000);
-  app.listen(port);
+  app.listen(port, () => {
+    // Dev server stays in the foreground; without this line the terminal looks hung.
+    console.log(`HomeKeep web ready at http://localhost:${port}`);
+  });
 }
 
 startServer();

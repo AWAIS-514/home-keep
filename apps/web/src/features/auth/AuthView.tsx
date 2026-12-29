@@ -144,12 +144,26 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
         </form>
 
         {vm.mode === 'signin' ? (
-          <AppButton
-            label="Explore With Demo Data"
-            variant="secondary"
-            disabled={vm.isPending}
-            onPress={() => vm.handleDemoSignIn()}
-          />
+          <>
+            <AppButton
+              label="Explore With Demo Data"
+              variant="secondary"
+              disabled={vm.isPending}
+              onPress={() => vm.handleDemoSignIn()}
+            />
+            <AppButton
+              label="Demo as administrator"
+              variant="secondary"
+              disabled={vm.isPending}
+              onPress={() => vm.handleDemoSignIn('admin')}
+            />
+            <AppButton
+              label="Demo as member"
+              variant="secondary"
+              disabled={vm.isPending}
+              onPress={() => vm.handleDemoSignIn('member')}
+            />
+          </>
         ) : null}
 
         <View style={styles.linksRow}>

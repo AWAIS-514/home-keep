@@ -1,3 +1,3 @@
 export * from './ReminderCard';
 export * from './ReminderList';
-export * from './reminderOptions';
+export { LEAD_DAY_OPTIONS, describeLeadDays } from '@homekeep/features';

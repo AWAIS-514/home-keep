@@ -293,10 +293,24 @@ export function createWorkspaceStorage(storage: JsonStorage, files: FileStore): 
     await storage.write(MEMBERSHIPS_KEY, membership ? { ...others, [userId]: membership } : others);
   };
 
+  const builtInDemoWorkspace = (): Workspace => upgradeWorkspace(pickWorkspace(seed));
+
   const readHousehold = async (householdId: string): Promise<Workspace | null> => {
     const saved = await storage.read(workspaceKey(householdId), workspaceSchema);
-    if (saved) return upgradeWorkspace(saved);
-    return householdId === mockHousehold.id ? upgradeWorkspace(pickWorkspace(seed)) : null;
+    if (saved) {
+      const workspace = upgradeWorkspace(saved);
+      // Older sessions or clears can leave an empty saved copy; restore the built-in demo.
+      if (
+        householdId === mockHousehold.id &&
+        workspace.appliances.length === 0 &&
+        workspace.purchases.length === 0 &&
+        workspace.maintenance.length === 0
+      ) {
+        return builtInDemoWorkspace();
+      }
+      return workspace;
+    }
+    return householdId === mockHousehold.id ? builtInDemoWorkspace() : null;
   };
 
   const isMemberOf = (workspace: Workspace, userId: string): boolean =>

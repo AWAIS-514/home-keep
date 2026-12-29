@@ -17,6 +17,13 @@ export interface Deadline {
 
 type DeadlineSource = Pick<Workspace, 'appliances' | 'purchases' | 'maintenance'>;
 
+export function describeDaysLeft(days: number): string {
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  if (days > 1) return `${days} days left`;
+  return days === -1 ? '1 day ago' : `${-days} days ago`;
+}
+
 export const isOwned = (appliance: Appliance): boolean =>
   appliance.status === 'active' || appliance.status === 'stored';
 

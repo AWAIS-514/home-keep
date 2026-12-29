@@ -174,6 +174,7 @@ it('offers password recovery as a link, not as tabs', async () => {
 
 it('switches the theme and opens the menu with labelled icons', async () => {
   await openPage('/');
+  await press('Explore With Demo Data');
   const icon = (label: string) =>
     document.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
   await act(async () => icon('Switch to dark mode').click());

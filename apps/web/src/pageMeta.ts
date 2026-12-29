@@ -1,5 +1,5 @@
 // Titles and search-engine details, shared by the browser app and the server. Keep React out.
-import { type ErrorCodeResult, isSameCode, isSameText } from '@homekeep/shared';
+import { type ErrorCodeResult, findDecoderEntries } from '@homekeep/shared';
 
 import {
   buildDecoderBrandPath,
@@ -49,14 +49,7 @@ const SECTION_TITLES: Readonly<Record<WebSection, string>> = {
 
 const toTitle = (text: string): string => `${text} — ${SITE_NAME}`;
 
-export function findDecoderEntries(
-  entries: readonly ErrorCodeResult[],
-  { brand, code }: Pick<ParsedWebRoute, 'brand' | 'code'>,
-): ErrorCodeResult[] {
-  return entries.filter(
-    (e) => isSameText(e.brand, brand ?? '') && (!code || isSameCode(e.code, code)),
-  );
-}
+export { findDecoderEntries };
 
 function getDecoderMeta(
   route: ParsedWebRoute,

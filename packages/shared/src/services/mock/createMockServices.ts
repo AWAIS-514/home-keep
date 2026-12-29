@@ -769,6 +769,30 @@ export function createMockServices(
         }
         store().publishErrorCode(validate(publishErrorCodeInputSchema, input));
       },
+      addCategory: async (name) => {
+        if (requireUser().platformRole === 'user') {
+          throw new ServiceError('forbidden', 'Only editors and administrators can add categories.');
+        }
+        const trimmed = name.trim();
+        if (!trimmed) throw new ServiceError('invalid_input', 'Enter a category name.');
+        store().addCategory(trimmed);
+      },
+      addBrand: async (name) => {
+        if (requireUser().platformRole === 'user') {
+          throw new ServiceError('forbidden', 'Only editors and administrators can add brands.');
+        }
+        const trimmed = name.trim();
+        if (!trimmed) throw new ServiceError('invalid_input', 'Enter a brand name.');
+        store().addBrand(trimmed);
+      },
+      addModel: async (modelNumber) => {
+        if (requireUser().platformRole === 'user') {
+          throw new ServiceError('forbidden', 'Only editors and administrators can add models.');
+        }
+        const trimmed = modelNumber.trim();
+        if (!trimmed) throw new ServiceError('invalid_input', 'Enter a model number.');
+        store().addModel(trimmed);
+      },
     },
   };
 }

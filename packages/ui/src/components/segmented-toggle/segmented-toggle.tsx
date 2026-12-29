@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
 
-import { usePalette } from '../../usePalette';
+import { usePalette } from '../../palette';
 import { AppText } from '../app-text';
 import { createSegmentedToggleStyles } from './segmented-toggle.styles';
 import type { SegmentedToggleProps } from './segmented-toggle.types';

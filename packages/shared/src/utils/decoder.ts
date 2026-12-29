@@ -79,6 +79,16 @@ export function getApplicabilityLabel(level: ApplicabilityLevel): string {
   return APPLICABILITY_LABELS[level];
 }
 
+/** Brand (and optional code) match used by public decoder pages and SEO meta. */
+export function findDecoderEntries(
+  entries: readonly ErrorCodeResult[],
+  { brand, code }: { brand?: string; code?: string },
+): ErrorCodeResult[] {
+  return entries.filter(
+    (e) => isSameText(e.brand, brand ?? '') && (!code || isSameCode(e.code, code)),
+  );
+}
+
 /** Says how far an entry applies to the visitor's own model, without ever assuming a match. */
 export function describeApplicability(
   entry: ErrorCodeResult,

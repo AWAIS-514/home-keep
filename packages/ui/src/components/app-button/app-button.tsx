@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable } from 'react-native';
 
-import { usePalette } from '../../usePalette';
+import { usePalette } from '../../palette';
 import { AppText } from '../app-text';
 import { appButtonStaticStyles, getAppButtonStyle } from './app-button.styles';
 import type { AppButtonProps } from './app-button.types';

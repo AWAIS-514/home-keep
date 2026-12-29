@@ -7,6 +7,7 @@
     "dev": "tsx server/index.ts",
     "build": "vite build --outDir dist/client && vite build --ssr src/entry-server.tsx --outDir dist/server",
     "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "ESLINT_USE_FLAT_CONFIG=true eslint -c ../../eslint.config.mjs src",
     "test": "vitest run"
   },
   "dependencies": {

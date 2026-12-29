@@ -1,7 +1,7 @@
 import React from 'react';
 import { Platform, View } from 'react-native';
 
-import { usePalette } from '../../usePalette';
+import { usePalette } from '../../palette';
 import { AppText, type AppTextTone } from '../app-text';
 import { getStatusDotStyle, getStatusPillStyle } from './status-pill.styles';
 import type { StatusPillProps, StatusPillTone } from './status-pill.types';

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import { usePalette } from '../../usePalette';
+import { usePalette } from '../../palette';
 import { getAppCardStyle } from './app-card.styles';
 import type { AppCardProps } from './app-card.types';
 

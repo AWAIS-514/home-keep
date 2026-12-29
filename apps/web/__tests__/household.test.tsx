@@ -50,7 +50,7 @@ it.each([
   expect(text()).toContain('Added by');
   for (const label of ['Edit', 'Edit Warranty']) expect(buttons().includes(label)).toBe(canEdit);
   await press('Care');
-  expect(buttons()).toContain('Add Task');
+  expect(buttons()).toContain('+ Add Task');
 
   await openPage('/care');
   expect(buttons().includes('Complete')).toBe(canEdit);

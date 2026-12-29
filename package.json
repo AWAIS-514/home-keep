@@ -7,9 +7,18 @@
     "packages/*"
   ],
   "scripts": {
+    "web": "npm run dev -w @homekeep/web",
+    "dev:web": "npm run web",
+    "build:web": "npm run build -w @homekeep/web",
+    "dev:mobile": "npm run start -w HomeKeep",
+    "android": "npm run android -w HomeKeep",
+    "run-android": "npm run android",
+    "ios": "npm run ios -w HomeKeep",
+    "run-ios": "npm run ios",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test -w @homekeep/shared -w @homekeep/web"
+    "test": "npm run test -w @homekeep/shared -w @homekeep/web -w HomeKeep",
+    "test:mobile": "npm test -w HomeKeep"
   },
   "devDependencies": {
     "prettier": "^3.4.2",

@@ -37,7 +37,9 @@ export function WebSidebar({
   const styles = createWebSidebarStyles(usePalette());
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const { householdName, members, appliances } = useHomeKeepDataStore();
+  const householdName = useHomeKeepDataStore((s) => s.householdName);
+  const members = useHomeKeepDataStore((s) => s.members);
+  const appliances = useHomeKeepDataStore((s) => s.appliances);
   const sidebarRef = useRef<HTMLElement>(null);
 
   const groups = NAV_GROUPS.map((group) => ({

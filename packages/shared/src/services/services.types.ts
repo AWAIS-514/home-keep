@@ -196,5 +196,8 @@ export interface HomeKeepServices {
     /** Tells editors which missing codes people look for. Works without an account. */
     requestCode: (input: CodeRequestInput) => Promise<void>;
     publish: (input: PublishErrorCodeInput) => Promise<void>;
+    addCategory: (name: string) => Promise<void>;
+    addBrand: (name: string) => Promise<void>;
+    addModel: (modelNumber: string) => Promise<void>;
   };
 }

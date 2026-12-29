@@ -40,13 +40,23 @@ export function AddDocumentSheet({
         style={styles.input}
       />
 
-      <BottomSheetTextInput
-        value={vm.urlOrFile}
-        onChangeText={vm.setUrlOrFile}
-        placeholder={vm.scope === 'public' ? 'https://manufacturer.com/manual' : 'filename.pdf'}
-        placeholderTextColor={palette.muted}
-        style={styles.input}
-      />
+      {vm.scope === 'public' ? (
+        <BottomSheetTextInput
+          value={vm.urlOrFile}
+          onChangeText={vm.setUrlOrFile}
+          placeholder="https://manufacturer.com/manual"
+          placeholderTextColor={palette.muted}
+          style={styles.input}
+        />
+      ) : (
+        <View style={styles.wrapRow}>
+          <AppButton label="Choose photo" variant="secondary" onPress={vm.handlePickFile} />
+          <AppButton label="Take photo" variant="secondary" onPress={vm.handleOpenCamera} />
+        </View>
+      )}
+      {vm.scope === 'private' && vm.file ? (
+        <AppButton label={`Chosen: ${vm.file.name}`} variant="ghost" onPress={vm.handlePickFile} />
+      ) : null}
 
       <View style={styles.wrapRow}>
         {DOC_TYPES.map((dt) => (

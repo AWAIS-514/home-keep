@@ -3,6 +3,7 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 
+import { useAuthStore } from '@homekeep/shared';
 import { usePalette } from '@homekeep/ui';
 
 import { FloatingPillDock } from '../components';
@@ -45,11 +46,14 @@ function MainTabs(): React.JSX.Element {
 
 export function RootNavigator(): React.JSX.Element {
   const palette = usePalette();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const initialRouteName = isAuthenticated ? 'MainTabs' : 'SplashAuth';
 
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="SplashAuth"
+        key={initialRouteName}
+        initialRouteName={initialRouteName}
         screenOptions={{
           headerStyle: { backgroundColor: palette.surface },
           headerTintColor: palette.ink,

@@ -6,9 +6,17 @@ export function createPurchasesStyles(palette: ThemePalette) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: palette.bg },
     header: { padding: spacing.lg, gap: spacing.md },
-    list: { paddingHorizontal: spacing.lg, paddingBottom: 110, gap: spacing.md },
+    list: {
+      paddingHorizontal: spacing.lg,
+      paddingBottom: 110,
+      gap: spacing.md,
+    },
     scroll: { padding: spacing.lg, paddingBottom: 110, gap: spacing.lg },
-    scanScroll: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
+    scanScroll: {
+      padding: spacing.lg,
+      paddingBottom: spacing.xxl,
+      gap: spacing.lg,
+    },
     scanCard: { gap: spacing.sm },
     formCard: { gap: spacing.md },
     rowBetween: {
@@ -31,6 +39,10 @@ export function createPurchasesStyles(palette: ThemePalette) {
     },
     purchaseCard: { gap: spacing.sm },
     cardActions: { flexDirection: 'row', gap: spacing.sm },
-    filterChipGroup: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+    filterChipGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
   });
 }

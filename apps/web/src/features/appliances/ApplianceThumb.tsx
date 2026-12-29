@@ -1,24 +1,20 @@
 import React from 'react';
 
 import type { Appliance } from '@homekeep/shared';
+import { ApplianceThumb as FeatureApplianceThumb } from '@homekeep/features';
 
-import { IconTile } from '../../components';
-import { getApplianceIcon } from './applianceDisplay';
-import { ApplianceImage } from './ApplianceImage';
+import { AppliancesWebChrome } from './AppliancesWebChrome';
 
-/** The appliance's photo in a small square, or an icon for its kind. */
 export function ApplianceThumb({
   appliance,
-  size = 40,
+  size,
 }: {
   appliance: Appliance;
   size?: number;
 }): React.JSX.Element {
-  return appliance.imageFileId || appliance.imageUrl ? (
-    <span style={{ display: 'flex', flexShrink: 0, width: size, height: size }}>
-      <ApplianceImage appliance={appliance} width={size} height={size} />
-    </span>
-  ) : (
-    <IconTile name={getApplianceIcon(appliance)} size={size} />
+  return (
+    <AppliancesWebChrome>
+      <FeatureApplianceThumb appliance={appliance} size={size} />
+    </AppliancesWebChrome>
   );
 }

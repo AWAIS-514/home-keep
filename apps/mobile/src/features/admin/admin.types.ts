@@ -1,1 +1,1 @@
-export type AdminTab = 'catalog' | 'decoder' | 'audit';
+export type { AdminTab } from '@homekeep/features/native';

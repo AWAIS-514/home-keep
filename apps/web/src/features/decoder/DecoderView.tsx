@@ -1,18 +1,61 @@
 import React from 'react';
 
-import { useHomeKeepDataStore } from '@homekeep/shared';
+import {
+  DecoderView as FeatureDecoderView,
+  DecoderWebChromeProvider,
+} from '@homekeep/features';
 
-import { findDecoderEntries } from '../../pageMeta';
-import { DecoderBrandPage } from './DecoderBrandPage';
-import { DecoderCodePage } from './DecoderCodePage';
-import { DecoderHomePage } from './DecoderHomePage';
-import { DecoderNotFound } from './DecoderNotFound';
+import {
+  ChoicePills,
+  DetailList,
+  Dialog,
+  FormError,
+  Icon,
+  PageHeader,
+  SectionCard,
+  SelectField,
+  TextAreaField,
+  TextField,
+  WebLink,
+} from '../../components';
+import { showToast } from '../../core/feedback';
+import { useNavigation } from '../../core/navigation';
+import { services, useServiceAction } from '../../core/services';
+import { createWebLayoutStyles } from '../../styles/layout.styles';
+import { useHouseholdAccess } from '../sharing';
 
-export function DecoderView({ brand, code }: { brand?: string; code?: string }): React.JSX.Element {
-  const errorCodes = useHomeKeepDataStore((s) => s.errorCodes);
-  if (!brand) return <DecoderHomePage />;
+export function DecoderView({
+  brand,
+  code,
+}: {
+  brand?: string;
+  code?: string;
+}): React.JSX.Element {
+  const { canEdit } = useHouseholdAccess();
 
-  const entries = findDecoderEntries(errorCodes, { brand, code });
-  if (entries.length === 0) return <DecoderNotFound brand={brand} code={code} />;
-  return code ? <DecoderCodePage entries={entries} /> : <DecoderBrandPage entries={entries} />;
+  return (
+    <DecoderWebChromeProvider
+      value={{
+        PageHeader,
+        FormError,
+        Icon,
+        SectionCard,
+        SelectField,
+        TextField,
+        TextAreaField,
+        WebLink,
+        DetailList,
+        Dialog,
+        ChoicePills,
+        createLayoutStyles: createWebLayoutStyles,
+        showToast,
+        useNavigation,
+        useServiceAction,
+        services,
+        useCanEditIssue: () => canEdit,
+      }}
+    >
+      <FeatureDecoderView brand={brand} code={code} />
+    </DecoderWebChromeProvider>
+  );
 }

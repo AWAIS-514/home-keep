@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text } from 'react-native';
 
-import { usePalette } from '../../usePalette';
+import { usePalette } from '../../palette';
 import { getAppTextStyle } from './app-text.styles';
 import type { AppTextProps } from './app-text.types';
 

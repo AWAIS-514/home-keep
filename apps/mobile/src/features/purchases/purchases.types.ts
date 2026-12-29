@@ -1,3 +1,6 @@
-export type PurchaseSort = 'newest' | 'highest';
-export type PurchaseFilter = 'all' | 'active' | 'archived';
+export type {
+  MobilePurchaseFilter as PurchaseFilter,
+  PurchaseSort,
+} from '@homekeep/features/native';
+
 export type ReceiptsTabMode = 'scan' | 'history';

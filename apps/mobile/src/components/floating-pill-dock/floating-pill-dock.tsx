@@ -7,7 +7,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { AppText, usePalette } from '@homekeep/ui';
 
 import { createFloatingPillDockStyles } from './floating-pill-dock.styles';
-import { useFloatingPillDock } from './useFloatingPillDock';
+import { useFloatingPillDock } from './use-floating-pill-dock';
 
 const ICON_NAMES: Record<string, string> = {
   Dashboard: 'home-outline',

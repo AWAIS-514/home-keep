@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import { usePalette } from '../../usePalette';
+import { usePalette } from '../../palette';
 import { getProgressFillStyle, getProgressTrackStyle } from './progress-bar.styles';
 import type { ProgressBarProps } from './progress-bar.types';
 

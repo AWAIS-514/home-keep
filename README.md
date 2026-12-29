@@ -11,10 +11,15 @@ HomeKeep/
 ├── apps/
 │   ├── mobile/          # React Native CLI app (Android & iOS)
 │   └── web/             # React Native Web + Vite + Express SSR app
+├── docs/                # architecture.md, feature-migration.md
 └── packages/
     ├── shared/          # Zod schemas, theme tokens, mock store, date/file utilities
-    └── ui/              # Shared cross-platform UI primitives (AppButton, AppCard, AppText, etc.)
+    ├── ui/              # Shared cross-platform UI primitives (AppButton, AppCard, AppText, etc.)
+    ├── navigation/      # Web paths, SEO route parsers, mobile route map
+    └── features/        # Shared domain hooks (auth pilot; more domains over time)
 ```
+
+See [docs/README.md](./docs/README.md) (structure, naming, state) and [docs/architecture.md](./docs/architecture.md) (layers, SEO).
 
 ---
 
@@ -47,16 +52,29 @@ Install all workspace dependencies from the repository root:
 npm install
 ```
 
-### Run Web (Vite + Express SSR)
+### Run apps (from repo root — one command each)
 
 ```bash
-npm run dev --workspace=@homekeep/web
+npm run web          # Web dev (Vite + Express SSR). One terminal.
+npm run run-ios      # iOS simulator/device (macOS). One terminal; Metro starts with the app.
+npm run run-android  # Android emulator/device. One terminal; Metro starts with the app.
+```
+
+Aliases: `npm run ios` / `npm run android` = same as `run-ios` / `run-android`. Web: use **`npm run web`** (or `npm run dev:web`).
+
+Optional: `npm run dev:mobile` — Metro only, if you prefer two terminals or the app cannot reach the bundler.
+
+```bash
+npm run web
+# or: npm run dev:web
+# or: npm run dev --workspace=@homekeep/web
 ```
 
 Build Web for production (client + SSR):
 
 ```bash
-npm run build --workspace=@homekeep/web
+npm run build:web
+# or: npm run build --workspace=@homekeep/web
 ```
 
 ### Run Mobile (React Native CLI)
@@ -64,19 +82,22 @@ npm run build --workspace=@homekeep/web
 Start Metro bundler:
 
 ```bash
-npm run start --workspace=HomeKeep
+npm run dev:mobile
+# or: npm run start --workspace=HomeKeep
 ```
 
 Run on Android:
 
 ```bash
-npm run android --workspace=HomeKeep
+npm run android
+# or: npm run android --workspace=HomeKeep
 ```
 
 Run on iOS (macOS):
 
 ```bash
-npm run ios --workspace=HomeKeep
+npm run ios
+# or: npm run ios --workspace=HomeKeep
 ```
 
 ---
@@ -89,8 +110,14 @@ Run TypeScript checks across all workspaces (`@homekeep/shared`, `@homekeep/ui`,
 npm run typecheck
 ```
 
-Run Web unit tests:
+Run all unit tests (shared, web, mobile):
 
 ```bash
-npm run test --workspace=@homekeep/web
+npm run test
+```
+
+Lint web + mobile:
+
+```bash
+npm run lint
 ```

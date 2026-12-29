@@ -1,4 +1,4 @@
-export * from './usePalette';
+export * from './palette';
 export * from './components/app-text';
 export * from './components/app-card';
 export * from './components/app-button';
