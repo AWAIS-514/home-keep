@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { QueryClientProvider } from '@tanstack/react-query';
 
 import { useAppStateStore, useAuthStore, useHomeKeepDataStore } from '@homekeep/shared';
 import { AppCard, AppText, usePalette } from '@homekeep/ui';
@@ -8,6 +9,7 @@ import { PageLoading, ToastHost, WebHeader, WebSidebar } from './components';
 import { NavigationProvider, type NavigationValue } from './core/navigation';
 import { useSavedTheme } from './core/preferences';
 import { useReminderRefresh, useSessionBootstrap } from './core/services';
+import { queryClient } from './core/services/queryClient';
 import { ConnectedPaletteProvider } from './core/theme';
 import { AuthView, OnboardingView, VerifyEmailView } from './features';
 import { getPageMeta } from './pageMeta';
@@ -23,9 +25,11 @@ const readAddress = (): string => window.location.pathname + window.location.sea
 
 export function AppWeb(props: WebAppProps): React.JSX.Element {
   return (
-    <ConnectedPaletteProvider>
-      <AppWebShell {...props} />
-    </ConnectedPaletteProvider>
+    <QueryClientProvider client={queryClient}>
+      <ConnectedPaletteProvider>
+        <AppWebShell {...props} />
+      </ConnectedPaletteProvider>
+    </QueryClientProvider>
   );
 }
 

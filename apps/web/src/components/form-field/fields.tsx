@@ -1,7 +1,8 @@
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
 
 import { usePalette } from '@homekeep/ui';
 
+import { Icon } from '../icon';
 import { FieldShell } from './FieldShell';
 import { createFieldStyles } from './form-field.styles';
 import type { BaseFieldProps, SelectOption } from './form-field.types';
@@ -28,28 +29,59 @@ export function TextField({
   ...shell
 }: TextFieldProps): React.JSX.Element {
   const listId = useId();
+  const [showPassword, setShowPassword] = useState(false);
+  const styles = createFieldStyles(usePalette());
+  const isPassword = type === 'password';
+  const inputType = isPassword && showPassword ? 'text' : type;
+
   return (
     <FieldShell {...shell}>
       {(control) => (
         <>
-          <input
-            {...control}
-            type={type}
-            value={value}
-            placeholder={placeholder}
-            autoComplete={autoComplete}
-            inputMode={inputMode}
-            maxLength={maxLength}
-            list={suggestions ? listId : undefined}
-            onChange={(event) => onChange(event.target.value)}
-          />
-          {suggestions ? (
-            <datalist id={listId}>
-              {suggestions.map((option) => (
-                <option key={option} value={option} />
-              ))}
-            </datalist>
-          ) : null}
+          {isPassword ? (
+            <div style={styles.passwordWrap}>
+              <input
+                {...control}
+                type={inputType}
+                value={value}
+                placeholder={placeholder}
+                autoComplete={autoComplete}
+                inputMode={inputMode}
+                maxLength={maxLength}
+                style={{ ...control.style, ...styles.passwordInput }}
+                onChange={(event) => onChange(event.target.value)}
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                style={styles.passwordToggle}
+                onClick={() => setShowPassword((prev) => !prev)}
+              >
+                <Icon name={showPassword ? 'eye-off' : 'eye'} size={18} />
+              </button>
+            </div>
+          ) : (
+            <>
+              <input
+                {...control}
+                type={inputType}
+                value={value}
+                placeholder={placeholder}
+                autoComplete={autoComplete}
+                inputMode={inputMode}
+                maxLength={maxLength}
+                list={suggestions ? listId : undefined}
+                onChange={(event) => onChange(event.target.value)}
+              />
+              {suggestions ? (
+                <datalist id={listId}>
+                  {suggestions.map((option) => (
+                    <option key={option} value={option} />
+                  ))}
+                </datalist>
+              ) : null}
+            </>
+          )}
         </>
       )}
     </FieldShell>

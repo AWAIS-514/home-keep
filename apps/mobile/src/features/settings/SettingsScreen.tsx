@@ -1,17 +1,15 @@
 import React from 'react';
-import { Alert, ScrollView, Switch, TextInput, View } from 'react-native';
+import { ScrollView, Switch, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { AppButton, AppCard, AppText, StatusPill, usePalette } from '@homekeep/ui';
+import { AppButton, AppCard, AppText, SegmentedToggle, StatusPill, usePalette } from '@homekeep/ui';
 
-import type { RootStackParamList } from '../../navigation/types';
+import { FormBottomSheet, PasswordInput } from '../../components';
 import { createScreenStyles } from '../../styles/screen.styles';
+import type { SettingsScreenProps } from './settings.types';
 import { useSettings } from './useSettings';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Settings'>;
-
-export function SettingsScreen({ navigation }: Props): React.JSX.Element {
+export function SettingsScreen({ navigation }: SettingsScreenProps): React.JSX.Element {
   const palette = usePalette();
   const styles = createScreenStyles(palette);
   const vm = useSettings(() => navigation.reset({ index: 0, routes: [{ name: 'SplashAuth' }] }));
@@ -28,6 +26,11 @@ export function SettingsScreen({ navigation }: Props): React.JSX.Element {
             <AppText variant="bodyStrong">Profile & Regional Settings</AppText>
             <StatusPill label="Verified" tone="sage" />
           </View>
+          {vm.errorMsg ? (
+            <AppText variant="caption" tone="danger">
+              {vm.errorMsg}
+            </AppText>
+          ) : null}
           <TextInput
             value={vm.name}
             onChangeText={vm.setName}
@@ -57,6 +60,14 @@ export function SettingsScreen({ navigation }: Props): React.JSX.Element {
             placeholder="Time zone"
             placeholderTextColor={palette.muted}
             style={styles.input}
+          />
+          <SegmentedToggle<'en-US' | 'en-GB'>
+            value={vm.language}
+            onChange={vm.setLanguage}
+            options={[
+              { value: 'en-US', label: 'English (US)' },
+              { value: 'en-GB', label: 'English (UK)' },
+            ]}
           />
           <AppButton label="Save Profile" variant="obsidian" onPress={vm.handleSaveProfile} />
         </AppCard>
@@ -117,12 +128,54 @@ export function SettingsScreen({ navigation }: Props): React.JSX.Element {
           <AppButton
             label="Request Account Data Export"
             variant="secondary"
-            onPress={() => Alert.alert('Export Requested', 'Your data export is being prepared.')}
+            onPress={() => void vm.handleExportData()}
           />
+          {!vm.isDemo ? (
+            <AppButton
+              label="Change Password"
+              variant="secondary"
+              onPress={() => navigation.navigate('ChangePassword')}
+            />
+          ) : null}
           <AppButton label="Sign Out" variant="secondary" onPress={vm.handleSignOut} />
-          <AppButton label="Delete Account" variant="ghost" onPress={vm.handleDeleteAccount} />
+          <AppButton
+            label={vm.isDemo ? 'Reset Demo Data' : 'Delete Account'}
+            variant="ghost"
+            onPress={vm.openDeleteSheet}
+          />
         </AppCard>
       </ScrollView>
+
+      <FormBottomSheet
+        sheetRef={vm.deleteSheetRef}
+        title={vm.isDemo ? 'Reset demo data?' : 'Delete your account?'}
+        onClose={vm.closeDeleteModal}
+      >
+        <AppText variant="body" tone="muted">
+          {vm.isDemo
+            ? 'All changes to the demo household will be reset and you will be signed out.'
+            : `This permanently deletes ${vm.user?.email ?? 'your account'} and cannot be undone.`}
+        </AppText>
+        {!vm.isDemo ? (
+          <PasswordInput
+            value={vm.deletePassword}
+            onChangeText={vm.setDeletePassword}
+            placeholder="Confirm with your password"
+            inputStyle={styles.input}
+          />
+        ) : null}
+        {vm.deleteError ? (
+          <AppText variant="caption" tone="danger">
+            {vm.deleteError}
+          </AppText>
+        ) : null}
+        <AppButton
+          label={vm.isDemo ? 'Reset Now' : 'Delete for Good'}
+          variant="obsidian"
+          onPress={() => void vm.confirmDeleteFromSheet()}
+        />
+        <AppButton label="Cancel" variant="secondary" onPress={vm.closeDeleteSheet} />
+      </FormBottomSheet>
     </SafeAreaView>
   );
 }

@@ -1,30 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 
 import type { User } from '@homekeep/shared';
 import { AppButton, AppCard, AppText, usePalette } from '@homekeep/ui';
 
-import { RegionFields } from './region-fields.web';
-import type { RegionValues } from './types/region.types';
 import { useSettingsWebChrome } from './components/web-chrome';
+import { useProfileSettings } from './hooks/use-profile-settings';
+import { RegionFields } from './region-fields.web';
 
 export function ProfileSettings({ user }: { user: User }): React.JSX.Element {
-  const { FormError, TextField, createLayoutStyles, services, showToast, useServiceAction } =
-    useSettingsWebChrome();
+  const { FormError, TextField, createLayoutStyles } = useSettingsWebChrome();
   const layout = createLayoutStyles(usePalette());
-  const { run, errorMsg, isPending } = useServiceAction();
-  const [name, setName] = useState(user.name);
-  const [region, setRegion] = useState<RegionValues>({
-    country: user.country,
-    timeZone: user.timeZone,
-    preferredCurrency: user.preferredCurrency,
-    language: user.language,
-  });
-
-  const handleSave = async () => {
-    const saved = await run(() => services.auth.updateProfile({ name, ...region }));
-    if (saved) showToast('Profile saved.');
-  };
+  const vm = useProfileSettings(user);
 
   return (
     <AppCard style={layout.formCard}>
@@ -32,19 +19,15 @@ export function ProfileSettings({ user }: { user: User }): React.JSX.Element {
       <AppText variant="body" tone="muted">
         Signed in as {user.email}
       </AppText>
-      <TextField label="Name" required autoComplete="name" value={name} onChange={setName} />
+      <TextField label="Name" required autoComplete="name" value={vm.name} onChange={vm.setName} />
       <RegionFields
-        values={region}
-        onChange={(patch) => setRegion((current) => ({ ...current, ...patch }))}
+        values={vm.region}
+        onChange={(patch) => vm.setRegion((current) => ({ ...current, ...patch }))}
       />
-      <FormError message={errorMsg} />
+      <FormError message={vm.errorMsg} />
       <View style={layout.linkRow}>
-        <AppButton label="Save Profile" loading={isPending} onPress={handleSave} />
-        <AppButton
-          label="Sign Out"
-          variant="secondary"
-          onPress={() => run(() => services.auth.signOut())}
-        />
+        <AppButton label="Save Profile" loading={vm.isPending} onPress={vm.handleSave} />
+        <AppButton label="Sign Out" variant="secondary" onPress={vm.handleSignOut} />
       </View>
     </AppCard>
   );

@@ -22,6 +22,8 @@ export { getRepairTone } from './repairs/helpers/get-repair-tone.helper';
 export { useHousehold } from './household/hooks/use-household';
 export { useHouseholdAccess } from './household/hooks/use-household-access';
 export { useSettings } from './settings/hooks/use-settings';
+export { useChangePassword } from './settings/hooks/use-change-password';
+export { useOnboarding } from './settings/hooks/use-onboarding';
 export { useReports } from './reports/hooks/use-reports';
 export { useGlobalSearch } from './search/hooks/use-global-search';
 export type { SearchResultKind, UnifiedSearchResult } from './search/types/global-search.types';

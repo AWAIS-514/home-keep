@@ -78,20 +78,20 @@ export interface AuthService {
   /** Reopens the saved session, or finishes start-up signed out. */
   restoreSession: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<AuthActionResult>;
-  /** Opens the sample household as its owner, administrator or member. */
-  signInDemo: (role?: HouseholdRole) => Promise<AuthActionResult>;
+  /** Opens the sample household as its owner, administrator or member (mock/test only). */
+  signInDemo?: (role?: HouseholdRole) => Promise<AuthActionResult>;
   signUp: (name: string, email: string, password: string) => Promise<AuthActionResult>;
   requestPasswordReset: (email: string) => Promise<AuthActionResult>;
   resetPassword: (email: string, code: string, newPassword: string) => Promise<AuthActionResult>;
   updateProfile: (patch: Partial<ProfileInput>) => Promise<User>;
-  verifyEmail: (code: string) => Promise<void>;
-  resendVerification: () => Promise<string>;
+  verifyEmail: (code: string, email?: string) => Promise<void>;
+  resendVerification: (email?: string) => Promise<string>;
   completeOnboarding: (profile: Partial<ProfileInput>, householdName: string) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   /** Everything stored for the signed-in account, without credentials. */
   exportData: () => Promise<AccountExport>;
   /** Removes the account and all its records for good, then signs out. */
-  deleteAccount: () => Promise<void>;
+  deleteAccount: (password?: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 

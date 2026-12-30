@@ -1,52 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 
-import { isDemoUser, type User } from '@homekeep/shared';
+import type { User } from '@homekeep/shared';
 import { AppButton, AppCard, AppText, usePalette } from '@homekeep/ui';
 
 import { useSettingsWebChrome } from './components/web-chrome';
-
-const CONFIRM_WORD = 'DELETE';
+import { useDataSettings } from './hooks/use-data-settings';
 
 export function DataSettings({ user }: { user: User }): React.JSX.Element {
-  const {
-    Dialog,
-    FormError,
-    TextField,
-    createLayoutStyles,
-    downloadJson,
-    services,
-    showToast,
-    useNavigation,
-    useServiceAction,
-  } = useSettingsWebChrome();
+  const { Dialog, FormError, TextField, createLayoutStyles } = useSettingsWebChrome();
   const layout = createLayoutStyles(usePalette());
-  const { navigate } = useNavigation();
-  const { run, errorMsg, setErrorMsg, isPending } = useServiceAction();
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [typed, setTyped] = useState('');
-  const isDemo = isDemoUser(user.id);
-
-  const handleExport = () =>
-    run(async () => {
-      const data = await services.auth.exportData();
-      downloadJson(`homekeep-data-${data.exportedAt.slice(0, 10)}.json`, data);
-      showToast('Your data was downloaded.');
-    });
-
-  const handleDelete = async () => {
-    if (typed.trim() !== CONFIRM_WORD) return setErrorMsg(`Type ${CONFIRM_WORD} to confirm.`);
-    const deleted = await run(() => services.auth.deleteAccount());
-    if (!deleted) return;
-    navigate('/', { replace: true });
-    showToast(isDemo ? 'Demo data was reset.' : 'Your account was deleted.');
-  };
-
-  const closeDialog = () => {
-    setIsDeleting(false);
-    setTyped('');
-    setErrorMsg('');
-  };
+  const vm = useDataSettings(user);
 
   return (
     <View style={layout.section}>
@@ -60,48 +24,61 @@ export function DataSettings({ user }: { user: User }): React.JSX.Element {
         <AppButton
           label="Download My Data"
           variant="secondary"
-          loading={isPending && !isDeleting}
+          loading={vm.isPending && !vm.isDeleting}
           style={layout.startBtn}
-          onPress={handleExport}
+          onPress={vm.handleExport}
         />
-        {!isDeleting ? <FormError message={errorMsg} /> : null}
+        {!vm.isDeleting ? <FormError message={vm.errorMsg} /> : null}
       </AppCard>
       <AppCard style={layout.formCard}>
-        <AppText variant="titleSm">{isDemo ? 'Reset demo data' : 'Delete my account'}</AppText>
+        <AppText variant="titleSm">{vm.isDemo ? 'Reset demo data' : 'Delete my account'}</AppText>
         <AppText variant="body" tone="muted">
-          {isDemo
+          {vm.isDemo
             ? 'Puts the demo household and its people back as they were, and signs you out.'
             : 'Removes your account, your private records and every household only you use. What you shared in other households stays there. This cannot be undone.'}
         </AppText>
         <AppButton
-          label={isDemo ? 'Reset Demo Data…' : 'Delete My Account…'}
+          label={vm.isDemo ? 'Reset Demo Data…' : 'Delete My Account…'}
           variant="secondary"
           style={layout.startBtn}
-          onPress={() => setIsDeleting(true)}
+          onPress={() => vm.setIsDeleting(true)}
         />
       </AppCard>
 
-      {isDeleting ? (
-        <Dialog title={isDemo ? 'Reset demo data?' : 'Delete your account?'} onClose={closeDialog}>
+      {vm.isDeleting ? (
+        <Dialog
+          title={vm.isDemo ? 'Reset demo data?' : 'Delete your account?'}
+          onClose={vm.closeDialog}
+        >
           <AppText variant="body">
-            {isDemo
+            {vm.isDemo
               ? 'All changes to the demo household will be lost, whichever demo person made them.'
               : `Everything saved for ${user.email} will be removed for good. Download your data first if you may need it.`}
           </AppText>
           <TextField
-            label={`Type ${CONFIRM_WORD} to confirm`}
+            label={`Type ${vm.confirmWord} to confirm`}
             required
-            value={typed}
-            onChange={setTyped}
+            value={vm.typed}
+            onChange={vm.setTyped}
           />
-          <FormError message={errorMsg} />
+          {!vm.isDemo ? (
+            <TextField
+              label="Confirm with password"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={vm.password}
+              onChange={vm.setPassword}
+            />
+          ) : null}
+          <FormError message={vm.errorMsg} />
           <View style={layout.linkRow}>
             <AppButton
-              label={isDemo ? 'Reset Now' : 'Delete for Good'}
-              loading={isPending}
-              onPress={handleDelete}
+              label={vm.isDemo ? 'Reset Now' : 'Delete for Good'}
+              loading={vm.isPending}
+              onPress={vm.handleDelete}
             />
-            <AppButton label="Cancel" variant="secondary" onPress={closeDialog} />
+            <AppButton label="Cancel" variant="secondary" onPress={vm.closeDialog} />
           </View>
         </Dialog>
       ) : null}

@@ -13,6 +13,8 @@
   "dependencies": {
     "@homekeep/shared": "*",
     "@homekeep/ui": "*",
+    "@tanstack/react-query": "^5.109.0",
+    "axios": "^1.23.0",
     "express": "^5.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",

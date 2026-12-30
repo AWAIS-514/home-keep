@@ -1,3 +1,4 @@
+import type React from 'react';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 export type MainTabParamList = {
@@ -10,6 +11,8 @@ export type MainTabParamList = {
 
 export type RootStackParamList = {
   SplashAuth: undefined;
+  VerifyEmail: { email?: string } | undefined;
+  Onboarding: undefined;
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   ApplianceProfile: { applianceId: string };
   ScanReceipt: { purchaseId?: string } | undefined;
@@ -20,4 +23,10 @@ export type RootStackParamList = {
   Reports: undefined;
   Household: undefined;
   Settings: undefined;
+  ChangePassword: undefined;
 };
+
+export interface TitledRootScreenEntry {
+  component: React.ComponentType<never>;
+  title: string;
+}

@@ -1,6 +1,7 @@
 // Pure route rules, shared by the browser app and the server. Keep React out of this file.
 export type WebSection =
   | 'auth'
+  | 'verify-email'
   | 'home'
   | 'appliances'
   | 'appliance-detail'
@@ -53,6 +54,7 @@ export const PRIVATE_PATHS = [
 const EXACT_ROUTES: Record<string, WebSection> = {
   '/': 'home',
   '/auth': 'auth',
+  '/verify-email': 'verify-email',
   '/appliances': 'appliances',
   '/appliances/new': 'appliance-form',
   '/purchases': 'purchases',
@@ -70,7 +72,13 @@ const EXACT_ROUTES: Record<string, WebSection> = {
   '/join': 'household',
 };
 
-const PUBLIC_SECTIONS: readonly WebSection[] = ['home', 'auth', 'decoder', 'not-found'];
+const PUBLIC_SECTIONS: readonly WebSection[] = [
+  'home',
+  'auth',
+  'verify-email',
+  'decoder',
+  'not-found',
+];
 
 export function parseWebRoute(pathname: string): ParsedWebRoute {
   const clean = pathname.replace(/\/+$/, '') || '/';
@@ -137,6 +145,7 @@ export function resolveRouteAccess(
   if (isPrivate && !isBootstrapped) return 'loading';
   if (isPrivate && !user) return 'sign-in';
   if (section === 'auth' && user) return 'go-home';
+  if (section === 'verify-email' && user && user.emailVerified) return 'go-home';
   if (user && (isPrivate || section === 'home')) {
     if (!user.emailVerified) return 'verify-email';
     if (!user.onboarded) return 'onboarding';

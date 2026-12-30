@@ -7,19 +7,14 @@ import { useAuthStore } from '@homekeep/shared';
 import { usePalette } from '@homekeep/ui';
 
 import { FloatingPillDock } from '../components';
-import { AdminConsoleScreen } from '../features/admin';
-import { ApplianceProfileScreen, ApplianceVaultScreen } from '../features/appliances';
-import { SplashAuthScreen } from '../features/auth';
-import { MaintenanceScreen } from '../features/care';
+import { OnboardingScreen } from '../features/account';
+import { ApplianceVaultScreen } from '../features/appliances';
+import { SplashAuthScreen, VerifyEmailScreen } from '../features/auth';
 import { DashboardScreen } from '../features/dashboard';
 import { ErrorDecoderScreen } from '../features/decoder';
-import { DocumentsScreen } from '../features/documents';
-import { HouseholdScreen } from '../features/household';
 import { HubScreen } from '../features/hub';
-import { ReceiptsOcrScreen, ScanReceiptScreen } from '../features/purchases';
-import { ReportsScreen } from '../features/reports';
-import { GlobalSearchScreen } from '../features/search';
-import { SettingsScreen } from '../features/settings';
+import { ReceiptsOcrScreen } from '../features/purchases';
+import { TITLED_ROOT_SCREENS } from './root-screens';
 import type { MainTabParamList, RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -47,7 +42,18 @@ function MainTabs(): React.JSX.Element {
 export function RootNavigator(): React.JSX.Element {
   const palette = usePalette();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const initialRouteName = isAuthenticated ? 'MainTabs' : 'SplashAuth';
+  const user = useAuthStore((s) => s.user);
+
+  let initialRouteName: keyof RootStackParamList = 'SplashAuth';
+  if (isAuthenticated && user) {
+    if (!user.emailVerified) {
+      initialRouteName = 'VerifyEmail';
+    } else if (!user.onboarded) {
+      initialRouteName = 'Onboarding';
+    } else {
+      initialRouteName = 'MainTabs';
+    }
+  }
 
   return (
     <NavigationContainer>
@@ -62,57 +68,23 @@ export function RootNavigator(): React.JSX.Element {
           headerBackButtonDisplayMode: 'minimal',
         }}
       >
+        <Stack.Group screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="SplashAuth" component={SplashAuthScreen} />
+          <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
+          <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+          <Stack.Screen name="MainTabs" component={MainTabs} />
+        </Stack.Group>
+        {(Object.keys(TITLED_ROOT_SCREENS) as (keyof typeof TITLED_ROOT_SCREENS)[]).map((name) => {
+          const { component, title } = TITLED_ROOT_SCREENS[name];
+          return (
         <Stack.Screen
-          name="SplashAuth"
-          component={SplashAuthScreen}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
-        <Stack.Screen
-          name="ApplianceProfile"
-          component={ApplianceProfileScreen}
-          options={{ title: 'Appliance Profile' }}
-        />
-        <Stack.Screen
-          name="ScanReceipt"
-          component={ScanReceiptScreen}
-          options={{ title: 'Scan Receipt' }}
-        />
-        <Stack.Screen
-          name="GlobalSearch"
-          component={GlobalSearchScreen}
-          options={{ title: 'Search Vault' }}
-        />
-        <Stack.Screen
-          name="AdminConsole"
-          component={AdminConsoleScreen}
-          options={{ title: 'Admin & Content' }}
-        />
-        <Stack.Screen
-          name="Maintenance"
-          component={MaintenanceScreen}
-          options={{ title: 'Care Schedule' }}
-        />
-        <Stack.Screen
-          name="Documents"
-          component={DocumentsScreen}
-          options={{ title: 'Documents Vault' }}
-        />
-        <Stack.Screen
-          name="Reports"
-          component={ReportsScreen}
-          options={{ title: 'Spend Analytics' }}
-        />
-        <Stack.Screen
-          name="Household"
-          component={HouseholdScreen}
-          options={{ title: 'Household & Roles' }}
-        />
-        <Stack.Screen
-          name="Settings"
-          component={SettingsScreen}
-          options={{ title: 'Settings & Privacy' }}
-        />
+              key={name}
+              name={name}
+              component={component as React.ComponentType<{}>}
+              options={{ title }}
+            />
+          );
+        })}
       </Stack.Navigator>
     </NavigationContainer>
   );

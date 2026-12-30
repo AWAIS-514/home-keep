@@ -42,6 +42,9 @@ export function createWebAuthStyles(palette: ThemePalette) {
         flexWrap: 'wrap',
         gap: spacing.md,
       },
+      forgotRow: {
+        alignItems: 'flex-end',
+      },
       errorBanner: {
         borderRadius: radii.md,
         padding: spacing.sm + 2,

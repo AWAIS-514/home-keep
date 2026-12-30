@@ -1,25 +1,27 @@
 import { useState } from 'react';
 
-import type {
-  AuthActionResult,
-  AuthMode,
-  HomeKeepServices,
-  HouseholdRole,
+import {
+  type AuthActionResult,
+  type AuthMode,
+  type HomeKeepServices,
+  type HouseholdRole,
+  useAuthStore,
 } from '@homekeep/shared';
 
-import type { ServiceRun, UseAuthFormOptions } from './use-auth-form.types';
+import type { ServiceRun, UseAuthFormOptions } from '../types/use-auth-form.types';
 
 export function useAuthForm(
   services: HomeKeepServices,
   run: ServiceRun,
   options: UseAuthFormOptions = {},
 ) {
-  const [mode, setMode] = useState<AuthMode>('signin');
+  const [mode, setMode] = useState<AuthMode>(options.initialMode ?? 'signin');
   const [name, setName] = useState('');
   const [email, setEmail] = useState(options.initialEmail ?? '');
   const [password, setPassword] = useState(options.initialPassword ?? '');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [resetCode, setResetCode] = useState('');
+  const [verifyCode, setVerifyCode] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -27,6 +29,7 @@ export function useAuthForm(
     setPassword('');
     setConfirmPassword('');
     setResetCode('');
+    setVerifyCode('');
   };
 
   const switchMode = (nextMode: AuthMode) => {
@@ -40,6 +43,7 @@ export function useAuthForm(
     action: () => Promise<AuthActionResult>,
     onSuccess?: (result: AuthActionResult) => void,
   ) => {
+    setErrorMsg('');
     setSuccessMsg('');
     let result: AuthActionResult | undefined;
     const ok = await run(async () => {
@@ -47,6 +51,12 @@ export function useAuthForm(
     });
     if (!ok || !result) return;
     if (!result.ok) {
+      if (mode === 'signin' && /verify your email/i.test(result.message ?? '')) {
+        setMode('verify');
+        clearSecrets();
+        setErrorMsg(result.message ?? '');
+        return;
+      }
       setErrorMsg(result.message ?? 'Something went wrong. Please try again.');
       return;
     }
@@ -65,7 +75,27 @@ export function useAuthForm(
     if (mode === 'signin') {
       await submit(() => services.auth.signIn(email, password));
     } else if (mode === 'signup') {
-      await submit(() => services.auth.signUp(name, email, password));
+      await submit(
+        () => services.auth.signUp(name, email, password),
+        (result) => {
+          if (!result.user) {
+            setMode('verify');
+            clearSecrets();
+            setSuccessMsg(
+              result.message ?? 'Check your email for the 6-digit verification code.',
+            );
+          }
+        },
+      );
+    } else if (mode === 'verify') {
+      setErrorMsg('');
+      setSuccessMsg('');
+      const verified = await run(async () => {
+        await services.auth.verifyEmail(verifyCode, email.trim() || undefined);
+      });
+      if (verified && useAuthStore.getState().user) {
+        await options.onSessionOpened?.();
+      }
     } else if (mode === 'forgot') {
       await submit(
         () => services.auth.requestPasswordReset(email),
@@ -86,8 +116,21 @@ export function useAuthForm(
     }
   };
 
+  const handleResendVerification = async () => {
+    setErrorMsg('');
+    setSuccessMsg('');
+    await run(async () => {
+      const msg = await services.auth.resendVerification(email.trim() || undefined);
+      setSuccessMsg(msg);
+    });
+  };
+
   const handleDemoSignIn = (role?: HouseholdRole) =>
-    submit(() => services.auth.signInDemo(role));
+    submit(async () =>
+      services.auth.signInDemo
+        ? services.auth.signInDemo(role)
+        : { ok: false, message: 'Sign in with your account.' },
+    );
 
   return {
     mode,
@@ -102,10 +145,13 @@ export function useAuthForm(
     setConfirmPassword,
     resetCode,
     setResetCode,
+    verifyCode,
+    setVerifyCode,
     errorMsg,
     setErrorMsg,
     successMsg,
     handleSubmit,
+    handleResendVerification,
     handleDemoSignIn,
   };
 }

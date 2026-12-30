@@ -1,20 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 
-import { isDemoUser, type User } from '@homekeep/shared';
+import type { User } from '@homekeep/shared';
 import { AppButton, AppCard, AppText, usePalette } from '@homekeep/ui';
 
 import { useSettingsWebChrome } from './components/web-chrome';
+import { useSecuritySettings } from './hooks/use-security-settings';
 
 export function SecuritySettings({ user }: { user: User }): React.JSX.Element {
-  const { FormError, StateMessage, TextField, createLayoutStyles, services, showToast, useServiceAction } =
-    useSettingsWebChrome();
+  const { FormError, StateMessage, TextField, createLayoutStyles } = useSettingsWebChrome();
   const layout = createLayoutStyles(usePalette());
-  const { run, errorMsg, setErrorMsg, isPending } = useServiceAction();
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [confirm, setConfirm] = useState('');
+  const vm = useSecuritySettings(user);
 
-  if (isDemoUser(user.id)) {
+  if (vm.isDemo) {
     return (
       <StateMessage
         title="The demo account has no password to change"
@@ -22,16 +19,6 @@ export function SecuritySettings({ user }: { user: User }): React.JSX.Element {
       />
     );
   }
-
-  const handleSave = async () => {
-    if (next !== confirm) return setErrorMsg('New passwords do not match.');
-    const saved = await run(() => services.auth.changePassword(current, next));
-    if (!saved) return;
-    setCurrent('');
-    setNext('');
-    setConfirm('');
-    showToast('Password changed.');
-  };
 
   return (
     <AppCard style={layout.formCard}>
@@ -41,8 +28,8 @@ export function SecuritySettings({ user }: { user: User }): React.JSX.Element {
         type="password"
         required
         autoComplete="current-password"
-        value={current}
-        onChange={setCurrent}
+        value={vm.current}
+        onChange={vm.setCurrent}
       />
       <TextField
         label="New password"
@@ -50,23 +37,23 @@ export function SecuritySettings({ user }: { user: User }): React.JSX.Element {
         required
         hint="At least 8 characters"
         autoComplete="new-password"
-        value={next}
-        onChange={setNext}
+        value={vm.next}
+        onChange={vm.setNext}
       />
       <TextField
         label="Confirm new password"
         type="password"
         required
         autoComplete="new-password"
-        value={confirm}
-        onChange={setConfirm}
+        value={vm.confirm}
+        onChange={vm.setConfirm}
       />
-      <FormError message={errorMsg} />
+      <FormError message={vm.errorMsg} />
       <AppButton
         label="Change Password"
-        loading={isPending}
+        loading={vm.isPending}
         style={layout.startBtn}
-        onPress={handleSave}
+        onPress={vm.handleSave}
       />
     </AppCard>
   );

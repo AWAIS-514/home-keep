@@ -192,15 +192,31 @@ export function createMockAuthService(
 
     updateProfile,
 
-    verifyEmail: async (code) => {
+    verifyEmail: async (code, email) => {
       if (code.trim() !== DEMO_CODE) {
         throw new ServiceError('invalid_input', 'That code is not right. Check it and try again.');
+      }
+      if (email) {
+        const accounts = await readAccounts();
+        const account = accounts[toKey(email)];
+        if (!account) {
+          throw new ServiceError('invalid_input', 'Verification code is invalid or has expired.');
+        }
+        const updatedUser = { ...account.user, emailVerified: true };
+        await storage.write(ACCOUNTS_KEY, {
+          ...accounts,
+          [toKey(email)]: { ...account, user: updatedUser },
+        });
+        await openSession(updatedUser);
+        return;
       }
       await saveUser({ ...requireUser(), emailVerified: true });
     },
 
-    resendVerification: async () => {
-      requireUser();
+    resendVerification: async (email) => {
+      if (!email) {
+        requireUser();
+      }
       return `No email is sent in this preview: use ${DEMO_CODE}.`;
     },
 
@@ -239,9 +255,16 @@ export function createMockAuthService(
       return { exportedAt: new Date().toISOString(), profile, records, otherHouseholds };
     },
 
-    deleteAccount: async () => {
+    deleteAccount: async (password) => {
       const user = requireUser();
-      const { [toKey(user.email)]: _removed, ...remaining } = await readAccounts();
+      const accounts = await readAccounts();
+      const key = toKey(user.email);
+      if (password !== undefined && !isDemoUser(user.id)) {
+        if (!(await passwordMatches(accounts[key], password))) {
+          throw new ServiceError('invalid_input', 'Password is incorrect.');
+        }
+      }
+      const { [key]: _removed, ...remaining } = accounts;
       // May refuse, so it comes before anything else is taken away.
       await workspaces.removeUser(user);
       closeSession();

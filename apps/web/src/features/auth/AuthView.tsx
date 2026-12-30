@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
+import { getAuthCopy } from '@homekeep/features';
 import { AppButton, AppCard, AppText, SegmentedToggle, usePalette } from '@homekeep/ui';
 
 import { TextField } from '../../components';
@@ -8,27 +9,18 @@ import { BrandMark } from '../../components/web-sidebar/BrandMark';
 import { useNavigation } from '../../core/navigation';
 import { createWebAuthStyles } from './auth.styles';
 import type { AuthViewProps } from './auth.types';
+import { TextLink } from './TextLink';
 import { useAuthView } from './useAuthView';
 
-const TITLES = {
-  signin: 'Sign in to HomeKeep',
-  signup: 'Create your HomeKeep account',
-  forgot: 'Forgot your password?',
-  reset: 'Reset your password',
-} as const;
+const showDemoAuth =
+  (import.meta as { env?: Record<string, string | undefined> }).env?.MODE === 'test';
 
-const CTA_LABELS = {
-  signin: 'Sign In',
-  signup: 'Create Account',
-  forgot: 'Send Reset Code',
-  reset: 'Update Password',
-} as const;
-
-export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
+export function AuthView({ notice, initialMode }: AuthViewProps): React.JSX.Element {
   const palette = usePalette();
   const styles = createWebAuthStyles(palette);
   const { navigate } = useNavigation();
-  const vm = useAuthView();
+  const vm = useAuthView(initialMode);
+  const copy = getAuthCopy(vm.mode);
 
   return (
     <View style={styles.wrapper}>
@@ -65,7 +57,7 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
           }}
         >
           <AppText variant="titleMd" role="heading" aria-level={1}>
-            {TITLES[vm.mode]}
+            {copy.title}
           </AppText>
 
           {notice ? (
@@ -105,6 +97,17 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
             value={vm.email}
             onChange={vm.setEmail}
           />
+          {vm.mode === 'verify' ? (
+            <TextField
+              label="Verification code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              hint="Enter the 6-digit code sent to your email"
+              value={vm.verifyCode}
+              onChange={vm.setVerifyCode}
+            />
+          ) : null}
           {vm.mode === 'reset' ? (
             <TextField
               label="Reset code"
@@ -114,7 +117,7 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
               onChange={vm.setResetCode}
             />
           ) : null}
-          {vm.mode !== 'forgot' ? (
+          {vm.mode !== 'forgot' && vm.mode !== 'verify' ? (
             <TextField
               label={vm.mode === 'reset' ? 'New password' : 'Password'}
               type="password"
@@ -123,6 +126,11 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
               value={vm.password}
               onChange={vm.setPassword}
             />
+          ) : null}
+          {showDemoAuth && vm.mode === 'signin' ? (
+            <View style={styles.forgotRow}>
+              <TextLink label="Forgot password?" onPress={() => vm.switchMode('forgot')} />
+            </View>
           ) : null}
           {vm.mode === 'signup' || vm.mode === 'reset' ? (
             <TextField
@@ -135,7 +143,7 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
           ) : null}
 
           <AppButton
-            label={CTA_LABELS[vm.mode]}
+            label={copy.ctaLabel}
             variant="obsidian"
             loading={vm.isPending}
             onPress={vm.handleSubmit}
@@ -143,7 +151,7 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
           <button type="submit" hidden />
         </form>
 
-        {vm.mode === 'signin' ? (
+        {showDemoAuth && vm.mode === 'signin' ? (
           <>
             <AppButton
               label="Explore With Demo Data"
@@ -167,28 +175,20 @@ export function AuthView({ notice }: AuthViewProps): React.JSX.Element {
         ) : null}
 
         <View style={styles.linksRow}>
-          {vm.mode === 'signin' ? (
-            <TextLink label="Forgot password?" onPress={() => vm.switchMode('forgot')} />
-          ) : (
+          {vm.mode !== 'signin' ? (
             <TextLink label="Back to Sign In" onPress={() => vm.switchMode('signin')} />
+          ) : (
+            <View />
           )}
           {vm.mode === 'forgot' ? (
             <TextLink label="I already have a code" onPress={() => vm.switchMode('reset')} />
+          ) : vm.mode === 'verify' ? (
+            <TextLink label="Resend code" onPress={() => void vm.handleResendVerification()} />
           ) : (
             <TextLink label="Public Error Decoder →" onPress={() => navigate('/decoder')} />
           )}
         </View>
       </AppCard>
     </View>
-  );
-}
-
-function TextLink({ label, onPress }: { label: string; onPress: () => void }): React.JSX.Element {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8}>
-      <AppText variant="bodyStrong" tone="copper">
-        {label}
-      </AppText>
-    </Pressable>
   );
 }

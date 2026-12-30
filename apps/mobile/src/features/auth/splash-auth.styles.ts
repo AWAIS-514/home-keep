@@ -41,6 +41,15 @@ export function createSplashAuthStyles(palette: ThemePalette) {
       flexWrap: 'wrap',
       gap: spacing.sm,
     },
+    forgotRow: {
+      alignItems: 'flex-end',
+    },
+    switchRow: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
     feedbackBox: {
       borderRadius: radii.md,
       padding: spacing.sm + 2,

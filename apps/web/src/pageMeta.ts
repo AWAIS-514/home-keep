@@ -25,6 +25,7 @@ const DEFAULT_DESCRIPTION =
 const SECTION_TITLES: Readonly<Record<WebSection, string>> = {
   home: 'Household Purchases, Warranties & Appliance Decoder',
   auth: 'Sign In',
+  'verify-email': 'Verify Email',
   appliances: 'Appliances',
   'appliance-detail': 'Appliance',
   'appliance-form': 'Appliance Details',

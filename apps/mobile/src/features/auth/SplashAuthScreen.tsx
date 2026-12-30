@@ -2,32 +2,20 @@ import React from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { getAuthCopy } from '@homekeep/features/auth';
 import { AppButton, AppCard, AppText, usePalette } from '@homekeep/ui';
 
-import { BrandMark } from '../../components';
+import { BrandMark, PasswordInput } from '../../components';
 
 import type { SplashAuthScreenProps } from './auth.types';
 import { createSplashAuthStyles } from './splash-auth.styles';
 import { useAuthFlow } from './useAuthFlow';
 
-const TITLES = {
-  signin: 'Sign in to HomeKeep',
-  signup: 'Create your account',
-  forgot: 'Forgot password',
-  reset: 'Reset your password',
-} as const;
-
-const CTA_LABELS = {
-  signin: 'Sign In',
-  signup: 'Create Account',
-  forgot: 'Send Reset Code',
-  reset: 'Update Password',
-} as const;
-
 export function SplashAuthScreen({ navigation }: SplashAuthScreenProps): React.JSX.Element {
   const palette = usePalette();
   const styles = createSplashAuthStyles(palette);
   const vm = useAuthFlow(() => navigation.replace('MainTabs'));
+  const copy = getAuthCopy(vm.mode);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -50,7 +38,7 @@ export function SplashAuthScreen({ navigation }: SplashAuthScreenProps): React.J
           </View>
 
           <AppCard variant="default" style={styles.card}>
-            <AppText variant="titleSm">{TITLES[vm.mode]}</AppText>
+            <AppText variant="titleSm">{copy.title}</AppText>
 
             {vm.errorMsg ? (
               <View style={styles.feedbackBox}>
@@ -98,35 +86,60 @@ export function SplashAuthScreen({ navigation }: SplashAuthScreenProps): React.J
               />
             </View>
 
-            {vm.mode === 'reset' ? (
+            {vm.mode === 'verify' ? (
               <View style={styles.field}>
                 <AppText variant="caption" tone="muted">
-                  Verification Code (demo: 123456)
+                  Verification Code (6 digits)
                 </AppText>
                 <TextInput
-                  value={vm.resetCode}
-                  onChangeText={vm.setResetCode}
+                  value={vm.verifyCode}
+                  onChangeText={vm.setVerifyCode}
                   keyboardType="number-pad"
-                  placeholder="123456"
+                  maxLength={6}
+                  placeholder="6-digit code"
                   placeholderTextColor={palette.muted}
                   style={styles.input}
                 />
               </View>
             ) : null}
 
-            {vm.mode !== 'forgot' ? (
+            {vm.mode === 'reset' ? (
+              <View style={styles.field}>
+                <AppText variant="caption" tone="muted">
+                  Verification Code (6 digits)
+                </AppText>
+                <TextInput
+                  value={vm.resetCode}
+                  onChangeText={vm.setResetCode}
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  placeholder="6-digit code"
+                  placeholderTextColor={palette.muted}
+                  style={styles.input}
+                />
+              </View>
+            ) : null}
+
+            {vm.mode !== 'forgot' && vm.mode !== 'verify' ? (
               <View style={styles.field}>
                 <AppText variant="caption" tone="muted">
                   {vm.mode === 'reset' ? 'New Password' : 'Password'}
                 </AppText>
-                <TextInput
+                <PasswordInput
                   value={vm.password}
                   onChangeText={vm.setPassword}
-                  secureTextEntry
-                  placeholder="••••••••"
-                  placeholderTextColor={palette.muted}
-                  style={styles.input}
+                  inputStyle={styles.input}
                 />
+              </View>
+            ) : null}
+
+            {vm.mode === 'signin' ? (
+              <View style={styles.forgotRow}>
+                <Pressable onPress={() => vm.switchMode('forgot')} hitSlop={8}>
+                  <AppText variant="caption" tone="copper">
+                    Forgot password?
+                  </AppText>
+                </Pressable>
               </View>
             ) : null}
 
@@ -135,41 +148,60 @@ export function SplashAuthScreen({ navigation }: SplashAuthScreenProps): React.J
                 <AppText variant="caption" tone="muted">
                   Confirm Password
                 </AppText>
-                <TextInput
+                <PasswordInput
                   value={vm.confirmPassword}
                   onChangeText={vm.setConfirmPassword}
-                  secureTextEntry
-                  placeholder="••••••••"
-                  placeholderTextColor={palette.muted}
-                  style={styles.input}
+                  inputStyle={styles.input}
                 />
               </View>
             ) : null}
 
-            <AppButton label={CTA_LABELS[vm.mode]} variant="obsidian" onPress={vm.handleSubmit} />
+            <AppButton label={copy.ctaLabel} variant="obsidian" onPress={vm.handleSubmit} />
 
-            <View style={styles.linksRow}>
-              {vm.mode === 'signin' ? (
-                <>
-                  <Pressable onPress={() => vm.switchMode('forgot')}>
-                    <AppText variant="caption" tone="copper">
-                      Forgot password?
-                    </AppText>
-                  </Pressable>
-                  <Pressable onPress={() => vm.switchMode('signup')}>
-                    <AppText variant="caption" tone="muted">
-                      Create an account
-                    </AppText>
-                  </Pressable>
-                </>
-              ) : (
-                <Pressable onPress={() => vm.switchMode('signin')}>
+            {vm.mode === 'signin' ? (
+              <View style={styles.switchRow}>
+                <AppText variant="caption" tone="muted">
+                  Don&apos;t have an account?
+                </AppText>
+                <Pressable onPress={() => vm.switchMode('signup')} hitSlop={8}>
+                  <AppText variant="caption" tone="copper">
+                    Sign Up
+                  </AppText>
+                </Pressable>
+              </View>
+            ) : vm.mode === 'signup' ? (
+              <View style={styles.switchRow}>
+                <AppText variant="caption" tone="muted">
+                  Already have an account?
+                </AppText>
+                <Pressable onPress={() => vm.switchMode('signin')} hitSlop={8}>
+                  <AppText variant="caption" tone="copper">
+                    Sign In
+                  </AppText>
+                </Pressable>
+              </View>
+            ) : vm.mode === 'verify' ? (
+              <View style={styles.linksRow}>
+                <Pressable onPress={() => void vm.handleResendVerification()} hitSlop={8}>
+                  <AppText variant="caption" tone="copper">
+                    Resend code
+                  </AppText>
+                </Pressable>
+                <Pressable onPress={() => vm.switchMode('signin')} hitSlop={8}>
+                  <AppText variant="caption" tone="muted">
+                    Back to Sign In
+                  </AppText>
+                </Pressable>
+              </View>
+            ) : (
+              <View style={styles.switchRow}>
+                <Pressable onPress={() => vm.switchMode('signin')} hitSlop={8}>
                   <AppText variant="caption" tone="copper">
                     Back to Sign In
                   </AppText>
                 </Pressable>
-              )}
-            </View>
+              </View>
+            )}
           </AppCard>
 
           <AppButton

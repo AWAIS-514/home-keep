@@ -22,6 +22,7 @@ import {
   ReportsView,
   SearchView,
   SettingsView,
+  VerifyEmailView,
   WarrantiesView,
 } from './features';
 import type { ParsedWebRoute } from './routes.config';
@@ -32,6 +33,8 @@ export function renderWebPage(route: ParsedWebRoute, isAuthenticated: boolean): 
   switch (route.section) {
     case 'auth':
       return <AuthView />;
+    case 'verify-email':
+      return isAuthenticated ? <VerifyEmailView /> : <AuthView initialMode="verify" />;
     case 'appliances':
       return <AppliancesView />;
     case 'appliance-detail':

@@ -8,6 +8,7 @@ Guidelines for structure, naming, and state. Read these before adding features o
 | [folder-structure.md](./folder-structure.md) | Where files go (apps vs packages) |
 | [naming-conventions.md](./naming-conventions.md) | File names, one export per file, barrels |
 | [state-management.md](./state-management.md) | Services, Zustand, selectors (HomeKeep model) |
+| [api-structure.md](./api-structure.md) | HTTP client, one-file-per-endpoint, TanStack Query |
 | [feature-migration.md](./feature-migration.md) | Domain migration backlog |
 | [AGENTS.md](./AGENTS.md) | Instructions for coding agents |
 
