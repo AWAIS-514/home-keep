@@ -2,9 +2,12 @@ import {
   createHttpAppliancesServices,
   createHttpAuthServices,
   createHttpDocumentsServices,
+  createHttpIssuesServices,
+  createHttpMaintenanceServices,
   createHttpNotificationsServices,
   createHttpPurchasesServices,
   createHttpRemindersServices,
+  createHttpRepairsServices,
   createMockServices,
   hydrateHttpWorkspace,
   type HomeKeepServices,
@@ -53,6 +56,18 @@ export const services: HomeKeepServices = isTestMode
         queryClient,
       }),
       notifications: createHttpNotificationsServices({
+        client: apiClient,
+        queryClient,
+      }),
+      issues: createHttpIssuesServices({
+        client: apiClient,
+        queryClient,
+      }),
+      repairs: createHttpRepairsServices({
+        client: apiClient,
+        queryClient,
+      }),
+      maintenance: createHttpMaintenanceServices({
         client: apiClient,
         queryClient,
       }),

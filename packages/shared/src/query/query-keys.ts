@@ -49,3 +49,21 @@ export const notificationsKeys = {
   list: (params?: Record<string, unknown>) => ['notifications', 'list', params ?? {}] as const,
 };
 
+export const issuesKeys = {
+  all: ['issues'] as const,
+  list: (params?: Record<string, unknown>) => ['issues', 'list', params ?? {}] as const,
+  detail: (id: string) => ['issues', 'detail', id] as const,
+};
+
+export const repairsKeys = {
+  all: ['repairs'] as const,
+  list: (params?: Record<string, unknown>) => ['repairs', 'list', params ?? {}] as const,
+  detail: (id: string) => ['repairs', 'detail', id] as const,
+};
+
+export const maintenanceKeys = {
+  all: ['maintenance'] as const,
+  list: (params?: Record<string, unknown>) => ['maintenance', 'list', params ?? {}] as const,
+  detail: (id: string) => ['maintenance', 'detail', id] as const,
+};
+

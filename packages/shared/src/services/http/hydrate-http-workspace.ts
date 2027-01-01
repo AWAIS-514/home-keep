@@ -4,15 +4,21 @@ import {
   fetchAllPages,
   listAppliancesApi,
   listDocumentsApi,
+  listIssuesApi,
+  listMaintenanceTasksApi,
   listPurchasesApi,
   listRemindersApi,
+  listRepairsApi,
   listReturnWindowsApi,
   listWarrantiesApi,
   mapBackendAppliance,
   mapBackendDocument,
+  mapBackendIssue,
+  mapBackendMaintenanceTask,
   mapBackendNotification,
   mapBackendPurchase,
   mapBackendReminder,
+  mapBackendRepair,
   mapBackendReturnWindow,
   mapBackendWarranty,
 } from '../../api/http';
@@ -35,6 +41,9 @@ export async function hydrateHttpWorkspace({
     rawReturnWindows,
     rawDocuments,
     rawReminders,
+    rawIssues,
+    rawRepairs,
+    rawMaintenance,
   ] = await queryClient.fetchQuery({
     queryKey: workspaceKeys.hydrated(),
     queryFn: () =>
@@ -45,6 +54,9 @@ export async function hydrateHttpWorkspace({
         fetchAllPages((page, limit) => listReturnWindowsApi(client, { page, limit })),
         fetchAllPages((page, limit) => listDocumentsApi(client, { page, limit })),
         fetchAllPages((page, limit) => listRemindersApi(client, { page, limit })),
+        fetchAllPages((page, limit) => listIssuesApi(client, { page, limit })),
+        fetchAllPages((page, limit) => listRepairsApi(client, { page, limit })),
+        fetchAllPages((page, limit) => listMaintenanceTasksApi(client, { page, limit })),
       ]),
   });
 
@@ -81,11 +93,20 @@ export async function hydrateHttpWorkspace({
     };
   });
 
+  const applianceNameById = new Map(appliances.map((a) => [a.id, a.name]));
   const documents = rawDocuments.map(mapBackendDocument);
   const reminders = rawReminders.map(mapBackendReminder);
   const notifications = rawReminders
     .filter((r) => r.status === 'sent' && r.channel !== 'email')
     .map(mapBackendNotification);
+  const issues = rawIssues.map((dto) => mapBackendIssue(dto, userId));
+  const repairs = rawRepairs.map((dto) => mapBackendRepair(dto, userId));
+  const maintenance = rawMaintenance.map((dto) =>
+    mapBackendMaintenanceTask(dto, {
+      applianceName: applianceNameById.get(dto.applianceId) ?? 'Appliance',
+      createdBy: userId,
+    }),
+  );
 
   useHomeKeepDataStore.getState().updateWorkspace({
     appliances,
@@ -93,5 +114,8 @@ export async function hydrateHttpWorkspace({
     documents,
     reminders,
     notifications,
+    issues,
+    repairs,
+    maintenance,
   });
 }
