@@ -1,5 +1,6 @@
 export { createHttpAppliancesServices } from './create-http-appliances-services';
 export { createHttpAuthServices } from './create-http-auth-services';
+export { createHttpDecoderServices } from './create-http-decoder-services';
 export { createHttpDocumentsServices } from './create-http-documents-services';
 export { createHttpHouseholdServices } from './create-http-household-services';
 export { createHttpIssuesServices } from './create-http-issues-services';

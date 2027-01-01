@@ -1,6 +1,7 @@
 export { fetchAllPages } from './fetch-all-pages.helper';
 export { mapApiError } from './map-api-error.helper';
 export { mapBackendAppliance } from './map-backend-appliance.helper';
+export { mapBackendDecoderCode } from './map-backend-decoder-code.helper';
 export { mapBackendDocument } from './map-backend-document.helper';
 export {
   mapBackendHousehold,

@@ -75,3 +75,16 @@ export const householdsKeys = {
   shares: (id: string) => ['households', 'shares', id] as const,
 };
 
+export const decoderKeys = {
+  all: ['decoder'] as const,
+  search: (params?: Record<string, unknown>) => ['decoder', 'search', params ?? {}] as const,
+  detail: (idOrSlug: string) => ['decoder', 'detail', idOrSlug] as const,
+};
+
+export const catalogueKeys = {
+  all: ['catalogue'] as const,
+  categories: () => ['catalogue', 'categories'] as const,
+  brands: () => ['catalogue', 'brands'] as const,
+  models: (params?: Record<string, unknown>) => ['catalogue', 'models', params ?? {}] as const,
+};
+

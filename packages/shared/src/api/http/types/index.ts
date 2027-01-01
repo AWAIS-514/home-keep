@@ -7,6 +7,13 @@ export type {
 export type { ApiHealthResponse } from './api-health-response.types';
 export type { AuthSessionResult } from './auth-session-result.types';
 export type { BackendApplianceDto } from './backend-appliance-dto.types';
+export type {
+  BackendCatalogueBrandDto,
+  BackendCatalogueCategoryDto,
+  BackendCatalogueModelDto,
+  BackendDecoderCodeDto,
+  BackendDecoderStepDto,
+} from './backend-decoder-dto.types';
 export type { BackendDocumentDto } from './backend-document-dto.types';
 export type {
   BackendHouseholdDto,

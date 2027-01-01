@@ -1,6 +1,7 @@
 import {
   createHttpAppliancesServices,
   createHttpAuthServices,
+  createHttpDecoderServices,
   createHttpDocumentsServices,
   createHttpHouseholdServices,
   createHttpIssuesServices,
@@ -78,6 +79,10 @@ export const services: HomeKeepServices = isTestMode
         queryClient,
       }),
       sharing: createHttpSharingServices({
+        client: apiClient,
+        queryClient,
+      }),
+      decoder: createHttpDecoderServices({
         client: apiClient,
         queryClient,
       }),

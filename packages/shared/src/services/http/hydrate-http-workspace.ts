@@ -4,16 +4,20 @@ import {
   fetchAllPages,
   getHouseholdApi,
   listAppliancesApi,
+  listBrandsApi,
+  listCategoriesApi,
   listDocumentsApi,
   listHouseholdsApi,
   listIssuesApi,
   listMaintenanceTasksApi,
+  listModelsApi,
   listPurchasesApi,
   listRemindersApi,
   listRepairsApi,
   listReturnWindowsApi,
   listWarrantiesApi,
   mapBackendAppliance,
+  mapBackendDecoderCode,
   mapBackendDocument,
   mapBackendHousehold,
   mapBackendHouseholdSummary,
@@ -25,6 +29,7 @@ import {
   mapBackendRepair,
   mapBackendReturnWindow,
   mapBackendWarranty,
+  searchDecoderApi,
 } from '../../api/http';
 import { workspaceKeys } from '../../query';
 import { useHomeKeepDataStore } from '../../state';
@@ -49,6 +54,10 @@ export async function hydrateHttpWorkspace({
     rawRepairs,
     rawMaintenance,
     rawHouseholds,
+    rawDecoderCodes,
+    rawCategories,
+    rawBrands,
+    rawModels,
   ] = await queryClient.fetchQuery({
     queryKey: workspaceKeys.hydrated(),
     queryFn: () =>
@@ -63,6 +72,10 @@ export async function hydrateHttpWorkspace({
         fetchAllPages((page, limit) => listRepairsApi(client, { page, limit })),
         fetchAllPages((page, limit) => listMaintenanceTasksApi(client, { page, limit })),
         listHouseholdsApi(client).catch(() => []),
+        fetchAllPages((page, limit) => searchDecoderApi(client, { page, limit })).catch(() => []),
+        listCategoriesApi(client).catch(() => []),
+        listBrandsApi(client).catch(() => []),
+        fetchAllPages((page, limit) => listModelsApi(client, { page, limit })).catch(() => []),
       ]),
   });
 
@@ -139,5 +152,15 @@ export async function hydrateHttpWorkspace({
         }
       : {}),
   });
-  useHomeKeepDataStore.setState({ households });
+  useHomeKeepDataStore.setState({
+    households,
+    ...(rawDecoderCodes.length > 0
+      ? { errorCodes: rawDecoderCodes.map(mapBackendDecoderCode) }
+      : {}),
+    ...(rawCategories.length > 0 ? { categories: rawCategories.map((c) => c.name) } : {}),
+    ...(rawBrands.length > 0 ? { brands: rawBrands.map((b) => b.name) } : {}),
+    ...(rawModels.length > 0
+      ? { models: rawModels.map((m) => m.modelNumber ?? m.name) }
+      : {}),
+  });
 }

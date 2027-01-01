@@ -1,6 +1,8 @@
 export * from './appliances';
 export * from './auth';
+export * from './catalogue';
 export { createApiClient } from './create-api-client';
+export * from './decoder';
 export * from './documents';
 export * from './health';
 export * from './helpers';
