@@ -8,6 +8,14 @@ export type { ApiHealthResponse } from './api-health-response.types';
 export type { AuthSessionResult } from './auth-session-result.types';
 export type { BackendApplianceDto } from './backend-appliance-dto.types';
 export type { BackendDocumentDto } from './backend-document-dto.types';
+export type {
+  BackendHouseholdDto,
+  BackendHouseholdMemberDto,
+  BackendHouseholdPermissionLevel,
+  BackendHouseholdPermissionsDto,
+  BackendHouseholdShareDto,
+  BackendPendingInviteDto,
+} from './backend-household-dto.types';
 export type { BackendIssueDto } from './backend-issue-dto.types';
 export type { BackendMaintenanceTaskDto } from './backend-maintenance-task-dto.types';
 export type { BackendPurchaseDto } from './backend-purchase-dto.types';

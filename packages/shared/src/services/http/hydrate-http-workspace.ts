@@ -2,8 +2,10 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { AxiosInstance } from 'axios';
 import {
   fetchAllPages,
+  getHouseholdApi,
   listAppliancesApi,
   listDocumentsApi,
+  listHouseholdsApi,
   listIssuesApi,
   listMaintenanceTasksApi,
   listPurchasesApi,
@@ -13,6 +15,8 @@ import {
   listWarrantiesApi,
   mapBackendAppliance,
   mapBackendDocument,
+  mapBackendHousehold,
+  mapBackendHouseholdSummary,
   mapBackendIssue,
   mapBackendMaintenanceTask,
   mapBackendNotification,
@@ -44,6 +48,7 @@ export async function hydrateHttpWorkspace({
     rawIssues,
     rawRepairs,
     rawMaintenance,
+    rawHouseholds,
   ] = await queryClient.fetchQuery({
     queryKey: workspaceKeys.hydrated(),
     queryFn: () =>
@@ -57,6 +62,7 @@ export async function hydrateHttpWorkspace({
         fetchAllPages((page, limit) => listIssuesApi(client, { page, limit })),
         fetchAllPages((page, limit) => listRepairsApi(client, { page, limit })),
         fetchAllPages((page, limit) => listMaintenanceTasksApi(client, { page, limit })),
+        listHouseholdsApi(client).catch(() => []),
       ]),
   });
 
@@ -108,6 +114,14 @@ export async function hydrateHttpWorkspace({
     }),
   );
 
+  const households = rawHouseholds.map((h) => mapBackendHouseholdSummary(h, userId));
+  const primaryHouseholdDto = rawHouseholds[0]
+    ? await getHouseholdApi(client, rawHouseholds[0].id).catch(() => rawHouseholds[0])
+    : undefined;
+  const primaryHousehold = primaryHouseholdDto
+    ? mapBackendHousehold(primaryHouseholdDto)
+    : undefined;
+
   useHomeKeepDataStore.getState().updateWorkspace({
     appliances,
     purchases,
@@ -117,5 +131,13 @@ export async function hydrateHttpWorkspace({
     issues,
     repairs,
     maintenance,
+    ...(primaryHousehold
+      ? {
+          householdId: primaryHousehold.id,
+          householdName: primaryHousehold.name,
+          members: primaryHousehold.members,
+        }
+      : {}),
   });
+  useHomeKeepDataStore.setState({ households });
 }

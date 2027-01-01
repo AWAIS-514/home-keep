@@ -3,6 +3,7 @@ export {
   appliancesKeys,
   authKeys,
   documentsKeys,
+  householdsKeys,
   issuesKeys,
   maintenanceKeys,
   notificationsKeys,

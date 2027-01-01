@@ -67,3 +67,11 @@ export const maintenanceKeys = {
   detail: (id: string) => ['maintenance', 'detail', id] as const,
 };
 
+export const householdsKeys = {
+  all: ['households'] as const,
+  list: () => ['households', 'list'] as const,
+  detail: (id: string) => ['households', 'detail', id] as const,
+  invites: () => ['households', 'invites'] as const,
+  shares: (id: string) => ['households', 'shares', id] as const,
+};
+

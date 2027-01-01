@@ -1,6 +1,7 @@
 export { APPLIANCES_ENDPOINTS } from './appliances-endpoints';
 export { AUTH_ENDPOINTS } from './auth-endpoints';
 export { DOCUMENTS_ENDPOINTS } from './documents-endpoints';
+export { HOUSEHOLDS_ENDPOINTS } from './households-endpoints';
 export { ISSUES_ENDPOINTS } from './issues-endpoints';
 export { MAINTENANCE_ENDPOINTS } from './maintenance-endpoints';
 export { PURCHASES_ENDPOINTS } from './purchases-endpoints';

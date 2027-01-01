@@ -2,6 +2,12 @@ export { fetchAllPages } from './fetch-all-pages.helper';
 export { mapApiError } from './map-api-error.helper';
 export { mapBackendAppliance } from './map-backend-appliance.helper';
 export { mapBackendDocument } from './map-backend-document.helper';
+export {
+  mapBackendHousehold,
+  mapBackendHouseholdMember,
+  mapBackendHouseholdRole,
+  mapBackendHouseholdSummary,
+} from './map-backend-household.helper';
 export { mapBackendIssue } from './map-backend-issue.helper';
 export { mapBackendMaintenanceTask } from './map-backend-maintenance-task.helper';
 export { mapBackendNotification } from './map-backend-notification.helper';

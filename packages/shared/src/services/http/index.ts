@@ -1,12 +1,14 @@
 export { createHttpAppliancesServices } from './create-http-appliances-services';
 export { createHttpAuthServices } from './create-http-auth-services';
 export { createHttpDocumentsServices } from './create-http-documents-services';
+export { createHttpHouseholdServices } from './create-http-household-services';
 export { createHttpIssuesServices } from './create-http-issues-services';
 export { createHttpMaintenanceServices } from './create-http-maintenance-services';
 export { createHttpNotificationsServices } from './create-http-notifications-services';
 export { createHttpPurchasesServices } from './create-http-purchases-services';
 export { createHttpRemindersServices } from './create-http-reminders-services';
 export { createHttpRepairsServices } from './create-http-repairs-services';
+export { createHttpSharingServices } from './create-http-sharing-services';
 export type { HttpAuthServicesOptions } from './http-auth-services-options.types';
 export type { HttpDomainServicesOptions } from './http-domain-services-options.types';
 export { hydrateHttpWorkspace } from './hydrate-http-workspace';

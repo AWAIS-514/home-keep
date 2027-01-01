@@ -4,6 +4,7 @@ export { createApiClient } from './create-api-client';
 export * from './documents';
 export * from './health';
 export * from './helpers';
+export * from './households';
 export * from './interceptors';
 export * from './issues';
 export * from './maintenance';
