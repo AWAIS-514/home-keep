@@ -6,7 +6,15 @@ export type {
 } from './api-client-options.types';
 export type { ApiHealthResponse } from './api-health-response.types';
 export type { AuthSessionResult } from './auth-session-result.types';
+export type { BackendApplianceDto } from './backend-appliance-dto.types';
+export type { BackendDocumentDto } from './backend-document-dto.types';
+export type { BackendPurchaseDto } from './backend-purchase-dto.types';
+export type { BackendReminderDto } from './backend-reminder-dto.types';
+export type { BackendReturnWindowDto } from './backend-return-window-dto.types';
 export type { BackendSafeUserView } from './backend-safe-user-view.types';
+export type { BackendWarrantyDto } from './backend-warranty-dto.types';
 export type { ChangePasswordInput } from './change-password-input.types';
+export type { PaginatedResponse } from './paginated-response.types';
+export type { PaginationMeta } from './pagination-meta.types';
 export type { RegisterResult } from './register-result.types';
 export type { TokenStorageAdapter } from './token-storage-adapter.types';

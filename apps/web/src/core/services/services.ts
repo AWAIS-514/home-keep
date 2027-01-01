@@ -1,6 +1,12 @@
 import {
+  createHttpAppliancesServices,
   createHttpAuthServices,
+  createHttpDocumentsServices,
+  createHttpNotificationsServices,
+  createHttpPurchasesServices,
+  createHttpRemindersServices,
   createMockServices,
+  hydrateHttpWorkspace,
   type HomeKeepServices,
 } from '@homekeep/shared';
 
@@ -21,6 +27,33 @@ export const services: HomeKeepServices = isTestMode
       auth: createHttpAuthServices({
         client: apiClient,
         tokenStorage: webTokenStorage,
+        queryClient,
+        onSessionReady: async (user) => {
+          await hydrateHttpWorkspace({
+            client: apiClient,
+            queryClient,
+            userId: user.id,
+          });
+        },
+      }),
+      appliances: createHttpAppliancesServices({
+        client: apiClient,
+        queryClient,
+      }),
+      purchases: createHttpPurchasesServices({
+        client: apiClient,
+        queryClient,
+      }),
+      documents: createHttpDocumentsServices({
+        client: apiClient,
+        queryClient,
+      }),
+      reminders: createHttpRemindersServices({
+        client: apiClient,
+        queryClient,
+      }),
+      notifications: createHttpNotificationsServices({
+        client: apiClient,
         queryClient,
       }),
     };

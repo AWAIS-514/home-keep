@@ -4,3 +4,48 @@ export const authKeys = {
   me: () => ['auth', 'me'] as const,
   exportData: () => ['auth', 'export'] as const,
 };
+
+export const workspaceKeys = {
+  all: ['workspace'] as const,
+  hydrated: () => ['workspace', 'hydrated'] as const,
+};
+
+export const appliancesKeys = {
+  all: ['appliances'] as const,
+  list: (params?: Record<string, unknown>) => ['appliances', 'list', params ?? {}] as const,
+  detail: (id: string) => ['appliances', 'detail', id] as const,
+};
+
+export const purchasesKeys = {
+  all: ['purchases'] as const,
+  list: (params?: Record<string, unknown>) => ['purchases', 'list', params ?? {}] as const,
+  detail: (id: string) => ['purchases', 'detail', id] as const,
+};
+
+export const warrantiesKeys = {
+  all: ['warranties'] as const,
+  list: (params?: Record<string, unknown>) => ['warranties', 'list', params ?? {}] as const,
+};
+
+export const returnWindowsKeys = {
+  all: ['return-windows'] as const,
+  list: (params?: Record<string, unknown>) => ['return-windows', 'list', params ?? {}] as const,
+};
+
+export const documentsKeys = {
+  all: ['documents'] as const,
+  list: (params?: Record<string, unknown>) => ['documents', 'list', params ?? {}] as const,
+  detail: (id: string) => ['documents', 'detail', id] as const,
+};
+
+export const remindersKeys = {
+  all: ['reminders'] as const,
+  list: (params?: Record<string, unknown>) => ['reminders', 'list', params ?? {}] as const,
+  detail: (id: string) => ['reminders', 'detail', id] as const,
+};
+
+export const notificationsKeys = {
+  all: ['notifications'] as const,
+  list: (params?: Record<string, unknown>) => ['notifications', 'list', params ?? {}] as const,
+};
+

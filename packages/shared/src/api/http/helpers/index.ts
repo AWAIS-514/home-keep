@@ -1,2 +1,11 @@
+export { fetchAllPages } from './fetch-all-pages.helper';
 export { mapApiError } from './map-api-error.helper';
+export { mapBackendAppliance } from './map-backend-appliance.helper';
+export { mapBackendDocument } from './map-backend-document.helper';
+export { mapBackendNotification } from './map-backend-notification.helper';
+export { mapBackendPurchase } from './map-backend-purchase.helper';
+export { mapBackendReminder } from './map-backend-reminder.helper';
+export { mapBackendReturnWindow } from './map-backend-return-window.helper';
 export { mapBackendUser } from './map-backend-user.helper';
+export { mapBackendWarranty } from './map-backend-warranty.helper';
+export { toIsoDateOnly } from './to-iso-date.helper';

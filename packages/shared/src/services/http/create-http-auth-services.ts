@@ -22,6 +22,7 @@ export function createHttpAuthServices({
   client,
   tokenStorage,
   queryClient,
+  onSessionReady,
   onSessionCleared,
 }: HttpAuthServicesOptions): AuthService {
   const clearLocalSession = async () => {
@@ -44,6 +45,7 @@ export function createHttpAuthServices({
           queryFn: () => getMeApi(client),
         });
         useAuthStore.getState().setSession(user);
+        await onSessionReady?.(user);
       } catch {
         await clearLocalSession();
       }
@@ -54,6 +56,7 @@ export function createHttpAuthServices({
         await tokenStorage.setTokens(result.tokens);
         queryClient.setQueryData(authKeys.me(), result.user);
         useAuthStore.getState().setSession(result.user);
+        await onSessionReady?.(result.user);
         return { ok: true, user: result.user };
       } catch (error) {
         return { ok: false, message: getServiceErrorMessage(error) };
@@ -76,6 +79,7 @@ export function createHttpAuthServices({
       await tokenStorage.setTokens(result.tokens);
       queryClient.setQueryData(authKeys.me(), result.user);
       useAuthStore.getState().setSession(result.user);
+      await onSessionReady?.(result.user);
     },
     resendVerification: async (email) => {
       const targetEmail = email ?? useAuthStore.getState().user?.email;

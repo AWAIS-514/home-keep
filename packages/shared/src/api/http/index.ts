@@ -1,6 +1,12 @@
+export * from './appliances';
 export * from './auth';
 export { createApiClient } from './create-api-client';
+export * from './documents';
 export * from './health';
 export * from './helpers';
 export * from './interceptors';
+export * from './purchases';
+export * from './reminders';
+export * from './return-windows';
 export * from './types';
+export * from './warranties';
