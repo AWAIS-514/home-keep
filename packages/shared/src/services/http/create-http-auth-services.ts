@@ -1,18 +1,23 @@
 import {
   changePasswordApi,
+  createHouseholdApi,
   deleteAccountApi,
   exportDataApi,
   forgotPasswordApi,
   getMeApi,
+  listHouseholdsApi,
   loginApi,
   logoutApi,
+  mapBackendHousehold,
+  mapBackendHouseholdSummary,
   registerApi,
   resendVerificationApi,
   resetPasswordApi,
+  updateHouseholdApi,
   updateProfileApi,
   verifyEmailApi,
 } from '../../api/http';
-import { authKeys } from '../../query';
+import { authKeys, householdsKeys } from '../../query';
 import { useAuthStore, useHomeKeepDataStore } from '../../state';
 import { getServiceErrorMessage, ServiceError } from '../service-error';
 import type { AuthService } from '../services.types';
@@ -112,7 +117,24 @@ export function createHttpAuthServices({
     },
     completeOnboarding: async (profile, householdName) => {
       const updated = await updateProfileApi(client, profile);
-      useHomeKeepDataStore.getState().renameHousehold(householdName.trim());
+      const trimmedHouseholdName = householdName.trim();
+      if (trimmedHouseholdName) {
+        const existingHouseholds = await listHouseholdsApi(client).catch(() => []);
+        const savedHousehold = existingHouseholds[0]
+          ? await updateHouseholdApi(client, existingHouseholds[0].id, trimmedHouseholdName)
+          : await createHouseholdApi(client, trimmedHouseholdName);
+        const mapped = mapBackendHousehold(savedHousehold);
+        const nextList = await listHouseholdsApi(client).catch(() => [savedHousehold]);
+        useHomeKeepDataStore.getState().updateWorkspace({
+          householdId: mapped.id,
+          householdName: mapped.name,
+          members: mapped.members,
+        });
+        useHomeKeepDataStore.setState({
+          households: nextList.map((h) => mapBackendHouseholdSummary(h, updated.id)),
+        });
+        await queryClient.invalidateQueries({ queryKey: householdsKeys.all });
+      }
       const onboardedUser = { ...updated, onboarded: true };
       queryClient.setQueryData(authKeys.me(), onboardedUser);
       useAuthStore.getState().updateProfile(onboardedUser);
