@@ -47,4 +47,4 @@ npm run lint
 
 ## Out of scope unless asked
 
-Expo, Nx, TanStack Query, merging apps, full legacy feature migration in one PR.
+Expo, Nx, merging apps, full legacy feature migration in one PR.

@@ -33,8 +33,8 @@ Web lint uses the shared `eslint.config.mjs` at the repo root. Mobile lint uses 
 | `index.ts` as public API | All `packages/*` barrels |
 | Feature libs don’t import each other | Enforced by layout; ESLint on mobile for web imports |
 | UI layer props-only | `@homekeep/ui` |
-| Central data boundary | `HomeKeepServices` (Navitas uses `data-access` + React Query—we’ll extend when HTTP exists) |
+| Central data boundary | `HomeKeepServices` + Zustand UI cache; TanStack Query for auth/hydrate/invalidation ([state-management.md](./state-management.md)) |
 | Colocated `*.spec` tests | Target for new tests; shared/web harness tests stay for now |
 | Selectors / avoid duplicate server state | Zustand selectors; no API data copied into extra stores |
 
-**Not copied:** Nx tags, Expo, Tamagui, TanStack Query, Orval—HomeKeep stays CLI + SSR web + services mock until a real API is in scope.
+**Not copied:** Nx, Expo, Tamagui, Orval—HomeKeep stays RN CLI + SSR web with a deliberate services + Zustand + Query hybrid.

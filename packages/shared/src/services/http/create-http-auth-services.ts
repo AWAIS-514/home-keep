@@ -33,6 +33,7 @@ export function createHttpAuthServices({
   const clearLocalSession = async () => {
     await tokenStorage.clearTokens();
     queryClient.clear();
+    useHomeKeepDataStore.getState().clearWorkspaceSnapshot();
     useAuthStore.getState().clearSession();
     await onSessionCleared?.();
   };
@@ -116,8 +117,8 @@ export function createHttpAuthServices({
       return updated;
     },
     completeOnboarding: async (profile, householdName) => {
-      const updated = await updateProfileApi(client, profile);
       const trimmedHouseholdName = householdName.trim();
+      const updated = await updateProfileApi(client, profile);
       if (trimmedHouseholdName) {
         const existingHouseholds = await listHouseholdsApi(client).catch(() => []);
         const savedHousehold = existingHouseholds[0]

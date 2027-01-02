@@ -473,7 +473,7 @@ export function createWorkspaceStorage(storage: JsonStorage, files: FileStore): 
       active = null;
       hidden = NO_RECORDS;
       hiddenInvitations = [];
-      load(() => useHomeKeepDataStore.setState({ ...createEmptyWorkspace(), households: [] }));
+      load(() => useHomeKeepDataStore.getState().clearWorkspaceSnapshot());
     },
 
     read: () => pickWorkspace(useHomeKeepDataStore.getState()),
