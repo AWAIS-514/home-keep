@@ -2,14 +2,16 @@
 
 Practical rules for HomeKeep. Layers are in [architecture.md](./architecture.md).
 
-We do **not** use TanStack Query yet (mock `HomeKeepServices` only). When a real HTTP API lands, add a **data-access** layer in `packages/shared` (or a new `packages/data-access`)—**do not** copy server data into Zustand. This doc will gain a “server state” section then; until then, **`services` are the single write path**.
+HTTP API integration uses a **hybrid cache**: **Zustand** is the **UI read model** for workspace data; **TanStack Query** handles **auth `me`**, **session bootstrap deduplication** (`workspaceKeys.hydrated`), **mutation invalidation**, and **optional paginated list hooks** (`usePurchasesPageQuery`, etc.). See [api-structure.md](./api-structure.md).
+
+**Rule:** The UI must not maintain a second copy of the same server entity outside these two layers. **`HomeKeepServices` (HTTP)** is the only write path from features.
 
 ## Two kinds of state
 
 | Kind | What it is | Where it lives |
 | --- | --- | --- |
-| **Workspace / domain data** | Appliances, purchases, repairs, decoder catalogue, etc. | Zustand `useHomeKeepDataStore` as a **cache updated only by `HomeKeepServices`** |
-| **Session** | Current user, bootstrapped flag | Zustand `useAuthStore` as a **snapshot updated by auth service** |
+| **Workspace / domain data** | Appliances, purchases, repairs, decoder catalogue, etc. | Zustand `useHomeKeepDataStore` — updated by **`HomeKeepServices`** (mock or HTTP) and **`hydrateHttpWorkspace`** on session open |
+| **Session** | Current user, bootstrapped flag | Zustand `useAuthStore` snapshot, updated by auth service; `authKeys.me()` in React Query |
 | **UI / app chrome** | Theme, toasts, ephemeral UI | `useAppStateStore` or local `useState` |
 | **Screen-local** | Form fields, modal open, tab index | `useState` in hooks |
 
@@ -32,28 +34,42 @@ const appliances = useHomeKeepDataStore((s) => s.appliances);
 const purchases = useHomeKeepDataStore((s) => s.purchases);
 ```
 
+## HTTP session lifecycle
+
+```text
+restoreSession / signIn / verifyEmail
+  → token storage + authKeys.me + useAuthStore.setSession
+  → onSessionReady → hydrateHttpWorkspace (parallel list APIs → Zustand)
+signOut / deleteAccount / failed refresh
+  → queryClient.clear + clearWorkspaceSnapshot + useAuthStore.clearSession
+```
+
+- **Hydration** applies to Zustand only if the signed-in user id still matches when the request completes (avoids races with sign-out).
+- **Mutations** (`createHttp*Services`) patch Zustand optimistically from API responses and **invalidate** related React Query keys for future paginated UIs—not for current screens, which read Zustand.
+- **Page query hooks** in `packages/shared/src/query/*` are ready for list screens that load from the network directly; until adopted, duplicating list logic in features is unnecessary.
+
 ## Dependency flow
 
 ```text
 apps/web, apps/mobile
     → packages/features (hooks + screens)
-        → HomeKeepServices (per-app instance: browser vs MMKV)
-        → packages/shared (stores, schemas, utils)
+        → HomeKeepServices (per-app instance: HTTP + mock fallbacks)
+        → packages/shared (stores, query, schemas, utils)
         → packages/ui (presentational)
 ```
 
 - **`@homekeep/ui`:** presentational only. No `services`, no Zustand. Theme comes from `PaletteProvider` (wired in each app’s `ConnectedPaletteProvider`).
 - **`packages/features`:** may call `services` and store selectors; must not import another feature domain.
-- **`packages/shared/services`:** owns mock (later API) implementation; mutates stores internally.
+- **`packages/shared/services`:** owns mock and HTTP implementations; mutates stores internally.
 
 ## Platform services wiring
 
 | Platform | Module | Persistence |
 | --- | --- | --- |
-| Web | `apps/web/src/core/services` | `localStorage` + IndexedDB files |
-| Mobile | `apps/mobile/src/core/services` | MMKV JSON session + in-memory mock files |
+| Web | `apps/web/src/core/services` | `localStorage` tokens + browser file store; full mock when `MODE === 'test'` |
+| Mobile | `apps/mobile/src/core/services` | Keychain tokens + MMKV for mock leftovers; HTTP domains override mock |
 
-Both use the same `createMockServices(adapter, hasher, fileStore)` from `@homekeep/shared`.
+Both compose `createMockServices` and override domain services with `createHttp*` factories where the API exists.
 
 **Bootstrap**
 
@@ -63,8 +79,8 @@ Both use the same `createMockServices(adapter, hasher, fileStore)` from `@homeke
 ## Auth (no dual paths)
 
 - **Do:** `services.auth.signIn`, `signUp`, `restoreSession`, `signOut`, etc.
-- **Do not:** `useAuthStore.getState().signIn` from screens (legacy mobile path—removed in auth pilot).
-- `useAuthStore` exposes **session fields** for guards and display: `user`, `isAuthenticated`, `isBootstrapped`.
+- **Do not:** `useAuthStore.getState().signIn` from screens (mock-only helpers remain on the store for tests).
+- **Do not:** use `packages/shared/query/auth/use-login-mutation` etc. from apps without also wiring `onSessionReady` / hydrate—the apps use **`services.auth`** as the single path.
 
 ## When to use `useState` vs Zustand
 
@@ -82,15 +98,13 @@ Do **not** add a new global store for data that `services` already owns unless *
 - On submit: `services.*` mutation; store updates inside the service layer.
 - On failure: keep the draft; show error from `useServiceAction` / service result.
 
-## Future: real API
+## Mock vs HTTP
 
-When HTTP arrives:
-
-1. Add factories in `packages/shared/services/http/` (or `packages/data-access`)—not inside feature folders.
-2. Keep **one cache story**: either TanStack Query for server state **or** services that write the same store—**never both copies** of the same entity.
-3. Deprecate `createMockServices` behind the same `HomeKeepServices` interface.
-
-Deferred until requested: TanStack Query, Redux, MobX.
+| Concern | Mock (`createMockServices`) | HTTP (`createHttp*Services`) |
+| --- | --- | --- |
+| Workspace load | `WorkspaceStorage.open` | `hydrateHttpWorkspace` |
+| Workspace clear on sign-out | `workspaces.close` → `clearWorkspaceSnapshot` | `clearLocalSession` → `clearWorkspaceSnapshot` |
+| Demos | `signInDemo` on mock auth | Not available on HTTP auth override |
 
 ## PR checklist (state)
 
@@ -99,3 +113,4 @@ Deferred until requested: TanStack Query, Redux, MobX.
 - [ ] New reads use selectors, not whole-store subscribe.
 - [ ] Mutations go through `services` on **both** platforms.
 - [ ] `@homekeep/ui` components still props-only.
+- [ ] HTTP mutations update Zustand and invalidate query keys where list hooks exist.

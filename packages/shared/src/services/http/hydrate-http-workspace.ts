@@ -32,7 +32,7 @@ import {
   searchDecoderApi,
 } from '../../api/http';
 import { workspaceKeys } from '../../query';
-import { useHomeKeepDataStore } from '../../state';
+import { useAuthStore, useHomeKeepDataStore } from '../../state';
 
 export async function hydrateHttpWorkspace({
   client,
@@ -136,6 +136,10 @@ export async function hydrateHttpWorkspace({
   const primaryHousehold = primaryHouseholdDto
     ? mapBackendHousehold(primaryHouseholdDto)
     : undefined;
+
+  if (useAuthStore.getState().user?.id !== userId) {
+    return;
+  }
 
   useHomeKeepDataStore.getState().updateWorkspace({
     appliances,

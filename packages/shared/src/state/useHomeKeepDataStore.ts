@@ -67,6 +67,8 @@ interface HomeKeepDataState {
   replaceWorkspace: (workspace: Workspace) => void;
   updateWorkspace: (patch: Partial<Workspace>) => void;
   replaceKnowledgeBase: (knowledgeBase: KnowledgeBase) => void;
+  /** Clears household workspace data after sign-out (matches mock session close). */
+  clearWorkspaceSnapshot: () => void;
 
   // Purchases & OCR (SRS 2.2)
   addPurchase: (purchase: Omit<Purchase, 'id'>) => Purchase;
@@ -194,6 +196,23 @@ export const useHomeKeepDataStore = create<HomeKeepDataState>((set, get) => ({
   replaceWorkspace: (workspace) => set(workspace),
   updateWorkspace: (patch) => set(patch),
   replaceKnowledgeBase: (knowledgeBase) => set(knowledgeBase),
+  clearWorkspaceSnapshot: () =>
+    set({
+      appliances: [],
+      purchases: [],
+      issues: [],
+      repairs: [],
+      maintenance: [],
+      documents: [],
+      reminders: [],
+      activities: [],
+      notifications: [],
+      householdId: '',
+      householdName: '',
+      members: [],
+      invitations: [],
+      households: [],
+    }),
 
   addPurchase: (input) => {
     const created: Purchase = { ...input, id: makeId('pur') };

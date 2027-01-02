@@ -22,7 +22,7 @@ packages/ui               → presentational primitives
 
 ## Data & services (both platforms)
 
-- UI and feature hooks **mutate data only through `HomeKeepServices`** (`createMockServices` today).
+- UI and feature hooks **mutate data only through `HomeKeepServices`** (HTTP implementations in production; full mock in web tests).
 - **`useAuthStore` / `useHomeKeepDataStore` mutators are not called from UI** in new or migrated code (web or mobile).
 - `useAuthStore` holds the **session snapshot** (`user`, `isAuthenticated`, `isBootstrapped`) updated by the auth service.
 - Reads use **selectors**: `useHomeKeepDataStore((s) => s.appliances)` — avoid bare `useHomeKeepDataStore()` in new code.
