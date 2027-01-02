@@ -27,14 +27,17 @@ export function mapBackendHouseholdMember(
     name: dto.user?.name ?? dto.invitedEmail,
     email: dto.user?.email ?? dto.invitedEmail,
     role: mapBackendHouseholdRole(dto.role),
-    invitationStatus: dto.status === 'accepted' ? 'accepted' : 'pending',
+    invitationStatus:
+      dto.status === 'active' || dto.status === 'accepted' ? 'accepted' : 'pending',
     ...(dto.role !== 'owner' ? { canEditShared } : {}),
   };
 }
 
 export function mapBackendHousehold(dto: BackendHouseholdDto): Household {
   const members = (dto.members ?? [])
-    .filter((m) => m.status === 'accepted' || m.status === 'pending')
+    .filter(
+      (m) => m.status === 'active' || m.status === 'accepted' || m.status === 'pending',
+    )
     .map(mapBackendHouseholdMember);
   const owner = members.find((m) => m.role === 'owner');
 

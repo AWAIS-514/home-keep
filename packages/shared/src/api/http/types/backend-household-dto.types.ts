@@ -14,7 +14,7 @@ export interface BackendHouseholdMemberDto {
   userId: string | null;
   invitedEmail: string;
   role: 'owner' | 'administrator' | 'member';
-  status: 'accepted' | 'pending' | 'declined' | 'removed';
+  status: 'active' | 'accepted' | 'pending' | 'declined' | 'removed';
   permissions: BackendHouseholdPermissionsDto;
   inviteExpiresAt: string | null;
   invitedByUserId: string | null;
