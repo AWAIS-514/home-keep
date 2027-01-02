@@ -6,9 +6,9 @@ export async function createCategoryApi(
   client: AxiosInstance,
   name: string,
 ): Promise<BackendCatalogueCategoryDto> {
-  const { data } = await client.post<BackendCatalogueCategoryDto>(
+  const { data } = await client.post<{ category: BackendCatalogueCategoryDto }>(
     CATALOGUE_ENDPOINTS.categories,
     { name },
   );
-  return data;
+  return data.category;
 }

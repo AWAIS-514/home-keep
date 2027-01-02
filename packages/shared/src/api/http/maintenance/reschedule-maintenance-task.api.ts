@@ -7,9 +7,9 @@ export async function rescheduleMaintenanceTaskApi(
   id: string,
   payload: { dueAt: string; note?: string | null },
 ): Promise<BackendMaintenanceTaskDto> {
-  const { data } = await client.post<BackendMaintenanceTaskDto>(
+  const { data } = await client.post<{ task: BackendMaintenanceTaskDto }>(
     MAINTENANCE_ENDPOINTS.rescheduleTask(id),
     payload,
   );
-  return data;
+  return data.task;
 }

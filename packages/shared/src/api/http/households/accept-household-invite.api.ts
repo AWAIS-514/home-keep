@@ -10,14 +10,14 @@ export async function acceptHouseholdInviteApi(
   codeOrMemberId: string,
 ): Promise<BackendHouseholdDto> {
   if (UUID_PATTERN.test(codeOrMemberId)) {
-    const { data } = await client.post<BackendHouseholdDto>(
+    const { data } = await client.post<{ household: BackendHouseholdDto }>(
       HOUSEHOLDS_ENDPOINTS.acceptInviteById(codeOrMemberId),
     );
-    return data;
+    return data.household;
   }
-  const { data } = await client.post<BackendHouseholdDto>(
+  const { data } = await client.post<{ household: BackendHouseholdDto }>(
     HOUSEHOLDS_ENDPOINTS.acceptInvite,
     { token: codeOrMemberId },
   );
-  return data;
+  return data.household;
 }

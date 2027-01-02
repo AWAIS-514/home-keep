@@ -202,7 +202,9 @@ export function createHttpAppliancesServices({
       if (!file) {
         await deleteApplianceImageApi(client, id);
       } else {
-        await uploadApplianceImageApi(client, id, file.name, file.content);
+        const lower = file.name.toLowerCase();
+        const mimeType = lower.endsWith('.png') ? 'image/png' : 'image/jpeg';
+        await uploadApplianceImageApi(client, id, file.name, file.content, mimeType);
       }
       const userId = useAuthStore.getState().user?.id;
       const dto = await getApplianceApi(client, id);

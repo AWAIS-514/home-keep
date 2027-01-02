@@ -20,6 +20,9 @@ export async function updateIssueApi(
   id: string,
   payload: UpdateIssueApiInput,
 ): Promise<BackendIssueDto> {
-  const { data } = await client.patch<BackendIssueDto>(ISSUES_ENDPOINTS.update(id), payload);
-  return data;
+  const { data } = await client.patch<{ issue: BackendIssueDto }>(
+    ISSUES_ENDPOINTS.update(id),
+    payload,
+  );
+  return data.issue;
 }

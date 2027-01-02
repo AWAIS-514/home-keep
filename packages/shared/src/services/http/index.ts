@@ -1,3 +1,4 @@
+export { clearHttpWorkspace } from './clear-http-workspace';
 export { createHttpAppliancesServices } from './create-http-appliances-services';
 export { createHttpAuthServices } from './create-http-auth-services';
 export { createHttpDecoderServices } from './create-http-decoder-services';

@@ -6,6 +6,8 @@ export async function sendTestReminderApi(
   client: AxiosInstance,
   id: string,
 ): Promise<BackendReminderDto> {
-  const { data } = await client.post<BackendReminderDto>(REMINDERS_ENDPOINTS.sendTest(id));
-  return data;
+  const { data } = await client.post<{ reminder: BackendReminderDto }>(
+    REMINDERS_ENDPOINTS.sendTest(id),
+  );
+  return data.reminder;
 }

@@ -18,9 +18,9 @@ export async function createMaintenanceTaskApi(
   client: AxiosInstance,
   payload: CreateMaintenanceTaskApiInput,
 ): Promise<BackendMaintenanceTaskDto> {
-  const { data } = await client.post<BackendMaintenanceTaskDto>(
+  const { data } = await client.post<{ task: BackendMaintenanceTaskDto }>(
     MAINTENANCE_ENDPOINTS.createTask,
     payload,
   );
-  return data;
+  return data.task;
 }

@@ -6,9 +6,9 @@ export async function createBrandApi(
   client: AxiosInstance,
   name: string,
 ): Promise<BackendCatalogueBrandDto> {
-  const { data } = await client.post<BackendCatalogueBrandDto>(
+  const { data } = await client.post<{ brand: BackendCatalogueBrandDto }>(
     CATALOGUE_ENDPOINTS.brands,
     { name },
   );
-  return data;
+  return data.brand;
 }

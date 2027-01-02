@@ -22,9 +22,9 @@ export async function createDecoderCodeApi(
   client: AxiosInstance,
   payload: CreateDecoderCodeApiInput,
 ): Promise<BackendDecoderCodeDto> {
-  const { data } = await client.post<BackendDecoderCodeDto>(
+  const { data } = await client.post<{ entry: BackendDecoderCodeDto }>(
     DECODER_ENDPOINTS.createCode,
     payload,
   );
-  return data;
+  return data.entry;
 }

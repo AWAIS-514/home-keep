@@ -25,6 +25,9 @@ export async function createRepairApi(
   client: AxiosInstance,
   payload: CreateRepairApiInput,
 ): Promise<BackendRepairDto> {
-  const { data } = await client.post<BackendRepairDto>(REPAIRS_ENDPOINTS.create, payload);
-  return data;
+  const { data } = await client.post<{ repair: BackendRepairDto }>(
+    REPAIRS_ENDPOINTS.create,
+    payload,
+  );
+  return data.repair;
 }

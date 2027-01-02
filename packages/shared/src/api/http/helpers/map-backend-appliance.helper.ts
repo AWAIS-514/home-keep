@@ -30,6 +30,7 @@ export function mapBackendAppliance(
     purchasePrice: Number.isFinite(purchasePrice) ? purchasePrice : undefined,
     currency: dto.purchase?.currency ?? 'USD',
     imageUrl: dto.imageUrl ?? undefined,
+    imageFileId: dto.imageUrl ? dto.id : undefined,
     notes: dto.notes ?? undefined,
     warranty: primaryWarranty ? mapBackendWarranty(primaryWarranty) : undefined,
     returnWindow: primaryReturnWindow ? mapBackendReturnWindow(primaryReturnWindow) : undefined,

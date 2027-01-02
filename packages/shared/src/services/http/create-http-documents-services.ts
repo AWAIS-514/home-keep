@@ -20,13 +20,22 @@ export function createHttpDocumentsServices({
 
   return {
     upload: async (input, file) => {
+      const lower = file.name.toLowerCase();
+      const mimeType = lower.endsWith('.pdf')
+        ? 'application/pdf'
+        : lower.endsWith('.png')
+          ? 'image/png'
+          : 'image/jpeg';
+
       const dto = await uploadDocumentApi(client, {
         title: input.title,
         documentType: input.type,
         applianceId: input.applianceId,
         purchaseId: input.purchaseId,
+        repairLogId: input.repairId,
         fileName: file.name,
         content: file.content,
+        mimeType,
       });
 
       const mapped = {

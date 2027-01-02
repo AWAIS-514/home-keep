@@ -1,4 +1,5 @@
 import {
+  clearHttpWorkspace,
   createHttpAppliancesServices,
   createHttpAuthServices,
   createHttpDecoderServices,
@@ -36,6 +37,7 @@ export const services: HomeKeepServices = {
         userId: user.id,
       });
     },
+    onSessionCleared: clearHttpWorkspace,
   }),
   appliances: createHttpAppliancesServices({
     client: apiClient,

@@ -12,9 +12,9 @@ export async function createManualLinkApi(
   client: AxiosInstance,
   payload: CreateManualLinkApiInput,
 ): Promise<BackendDocumentDto> {
-  const { data } = await client.post<BackendDocumentDto>(
+  const { data } = await client.post<{ document: BackendDocumentDto }>(
     DOCUMENTS_ENDPOINTS.manualLink,
     payload,
   );
-  return data;
+  return data.document;
 }

@@ -11,9 +11,9 @@ export async function createHouseholdInviteApi(
     permissions?: BackendHouseholdPermissionsDto;
   },
 ): Promise<BackendHouseholdMemberDto> {
-  const { data } = await client.post<BackendHouseholdMemberDto>(
+  const { data } = await client.post<{ member: BackendHouseholdMemberDto }>(
     HOUSEHOLDS_ENDPOINTS.createInvite(id),
     payload,
   );
-  return data;
+  return data.member;
 }

@@ -72,7 +72,9 @@ export async function hydrateHttpWorkspace({
         fetchAllPages((page, limit) => listRepairsApi(client, { page, limit })),
         fetchAllPages((page, limit) => listMaintenanceTasksApi(client, { page, limit })),
         listHouseholdsApi(client).catch(() => []),
-        fetchAllPages((page, limit) => searchDecoderApi(client, { page, limit })).catch(() => []),
+        fetchAllPages((page, limit) => searchDecoderApi(client, { page, limit }), {
+          limit: 50,
+        }).catch(() => []),
         listCategoriesApi(client).catch(() => []),
         listBrandsApi(client).catch(() => []),
         fetchAllPages((page, limit) => listModelsApi(client, { page, limit })).catch(() => []),
@@ -144,23 +146,18 @@ export async function hydrateHttpWorkspace({
     issues,
     repairs,
     maintenance,
-    ...(primaryHousehold
-      ? {
-          householdId: primaryHousehold.id,
-          householdName: primaryHousehold.name,
-          members: primaryHousehold.members,
-        }
-      : {}),
+    invitations: [],
+    activities: [],
+    householdId: primaryHousehold?.id ?? '',
+    householdName: primaryHousehold?.name ?? '',
+    members: primaryHousehold?.members ?? [],
   });
   useHomeKeepDataStore.setState({
     households,
-    ...(rawDecoderCodes.length > 0
-      ? { errorCodes: rawDecoderCodes.map(mapBackendDecoderCode) }
-      : {}),
-    ...(rawCategories.length > 0 ? { categories: rawCategories.map((c) => c.name) } : {}),
-    ...(rawBrands.length > 0 ? { brands: rawBrands.map((b) => b.name) } : {}),
-    ...(rawModels.length > 0
-      ? { models: rawModels.map((m) => m.modelNumber ?? m.name) }
-      : {}),
+    errorCodes: rawDecoderCodes.map(mapBackendDecoderCode),
+    categories: rawCategories.map((c) => c.name),
+    brands: rawBrands.map((b) => b.name),
+    models: rawModels.map((m) => m.modelNumber ?? m.name),
+    auditLogs: [],
   });
 }

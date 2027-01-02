@@ -19,6 +19,9 @@ export async function createIssueApi(
   client: AxiosInstance,
   payload: CreateIssueApiInput,
 ): Promise<BackendIssueDto> {
-  const { data } = await client.post<BackendIssueDto>(ISSUES_ENDPOINTS.create, payload);
-  return data;
+  const { data } = await client.post<{ issue: BackendIssueDto }>(
+    ISSUES_ENDPOINTS.create,
+    payload,
+  );
+  return data.issue;
 }

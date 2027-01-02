@@ -4,6 +4,7 @@ import { AUTH_ENDPOINTS } from '../../constants';
 import type { ProfileInput, User } from '../../schemas';
 import { mapApiError, mapBackendUser } from '../helpers';
 import type { BackendSafeUserView } from '../types';
+import { getMeApi } from './get-me.api';
 
 export async function updateProfileApi(
   client: AxiosInstance,
@@ -11,7 +12,10 @@ export async function updateProfileApi(
 ): Promise<User> {
   const payload: Record<string, unknown> = {};
   if (patch.name !== undefined) payload.name = patch.name.trim();
-  if (patch.country !== undefined) payload.country = patch.country.trim().toUpperCase();
+  if (patch.country !== undefined) {
+    const trimmedCountry = patch.country.trim().toUpperCase();
+    payload.country = trimmedCountry || null;
+  }
   if (patch.language !== undefined) payload.locale = patch.language;
   if (patch.timeZone !== undefined) payload.timeZone = patch.timeZone.trim();
   if (patch.preferredCurrency !== undefined) {
@@ -25,6 +29,9 @@ export async function updateProfileApi(
   }
 
   try {
+    if (Object.keys(payload).length === 0) {
+      return await getMeApi(client);
+    }
     const { data } = await client.patch<{ user: BackendSafeUserView }>(AUTH_ENDPOINTS.ME, payload);
     return mapBackendUser(data.user);
   } catch (error) {

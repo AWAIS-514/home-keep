@@ -8,6 +8,7 @@ export interface UploadDocumentApiInput {
   applianceId?: string;
   purchaseId?: string;
   warrantyId?: string;
+  repairLogId?: string;
   fileName: string;
   content: ArrayBuffer;
   mimeType?: string;
@@ -33,7 +34,11 @@ export async function uploadDocumentApi(
   if (input.applianceId) form.append('applianceId', input.applianceId);
   if (input.purchaseId) form.append('purchaseId', input.purchaseId);
   if (input.warrantyId) form.append('warrantyId', input.warrantyId);
+  if (input.repairLogId) form.append('repairLogId', input.repairLogId);
 
-  const { data } = await client.post<BackendDocumentDto>(DOCUMENTS_ENDPOINTS.upload, form);
-  return data;
+  const { data } = await client.post<{ document: BackendDocumentDto }>(
+    DOCUMENTS_ENDPOINTS.upload,
+    form,
+  );
+  return data.document;
 }

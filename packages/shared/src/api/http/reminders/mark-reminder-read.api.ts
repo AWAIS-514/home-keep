@@ -6,6 +6,8 @@ export async function markReminderReadApi(
   client: AxiosInstance,
   id: string,
 ): Promise<BackendReminderDto> {
-  const { data } = await client.post<BackendReminderDto>(REMINDERS_ENDPOINTS.markRead(id));
-  return data;
+  const { data } = await client.post<{ reminder: BackendReminderDto }>(
+    REMINDERS_ENDPOINTS.markRead(id),
+  );
+  return data.reminder;
 }

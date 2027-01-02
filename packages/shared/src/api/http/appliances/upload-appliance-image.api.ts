@@ -19,5 +19,5 @@ export async function uploadApplianceImageApi(
     blob,
     fileName,
   );
-  await client.post(APPLIANCES_ENDPOINTS.uploadImage(id), form);
+  await client.put(APPLIANCES_ENDPOINTS.uploadImage(id), form);
 }

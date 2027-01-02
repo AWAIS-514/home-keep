@@ -17,9 +17,9 @@ export async function updateMaintenanceTaskApi(
   id: string,
   payload: UpdateMaintenanceTaskApiInput,
 ): Promise<BackendMaintenanceTaskDto> {
-  const { data } = await client.patch<BackendMaintenanceTaskDto>(
+  const { data } = await client.patch<{ task: BackendMaintenanceTaskDto }>(
     MAINTENANCE_ENDPOINTS.updateTask(id),
     payload,
   );
-  return data;
+  return data.task;
 }

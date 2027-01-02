@@ -25,6 +25,9 @@ export async function updateRepairApi(
   id: string,
   payload: UpdateRepairApiInput,
 ): Promise<BackendRepairDto> {
-  const { data } = await client.patch<BackendRepairDto>(REPAIRS_ENDPOINTS.update(id), payload);
-  return data;
+  const { data } = await client.patch<{ repair: BackendRepairDto }>(
+    REPAIRS_ENDPOINTS.update(id),
+    payload,
+  );
+  return data.repair;
 }

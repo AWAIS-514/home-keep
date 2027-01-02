@@ -17,6 +17,9 @@ export async function createReminderApi(
   client: AxiosInstance,
   payload: CreateReminderApiInput,
 ): Promise<BackendReminderDto> {
-  const { data } = await client.post<BackendReminderDto>(REMINDERS_ENDPOINTS.create, payload);
-  return data;
+  const { data } = await client.post<{ reminder: BackendReminderDto }>(
+    REMINDERS_ENDPOINTS.create,
+    payload,
+  );
+  return data.reminder;
 }

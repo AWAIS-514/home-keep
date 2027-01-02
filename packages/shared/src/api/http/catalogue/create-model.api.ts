@@ -11,9 +11,9 @@ export async function createModelApi(
     modelNumber?: string | null;
   },
 ): Promise<BackendCatalogueModelDto> {
-  const { data } = await client.post<BackendCatalogueModelDto>(
+  const { data } = await client.post<{ model: BackendCatalogueModelDto }>(
     CATALOGUE_ENDPOINTS.models,
     payload,
   );
-  return data;
+  return data.model;
 }
